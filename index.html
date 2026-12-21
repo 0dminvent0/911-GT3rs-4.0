@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -393,4 +392,413 @@ button.light.launch.active{
   width:100%;
   flex-wrap:nowrap;
   justify-content:space-between;
-  align-items:center
+  align-items:center;
+  gap:5px;
+  padding:5px 0;
+  margin:0
+ }
+
+ button.light{
+  width:clamp(42px,12vh,52px);
+  height:clamp(42px,12vh,52px);
+  flex-shrink:0
+ }
+
+ button.light svg{
+  width:21px;
+  height:21px
+ }
+
+ button.light.launch{
+  font-size:14px
+ }
+
+ #disconnect{
+  display:block;
+  flex:0 0 auto;
+  padding:6px 18px;
+  margin:3px 0;
+  font-size:11px;
+  min-height:28px
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div id="rotateNotice">
+ <svg viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="5">
+  <rect x="29" y="12" width="42" height="76" rx="8"/>
+  <path d="M43 20h14M46 79h8"/>
+ </svg>
+ <h2>911 GT3RS</h2>
+ <p>GIRA EL IPHONE EN HORIZONTAL</p>
+ <p style="color:#888;font-size:13px">Esta aplicación solo funciona en horizontal</p>
+</div>
+
+<h1>911 GT3RS</h1>
+
+<button id="connect">CONECTAR ESP32</button>
+
+<div id="status">Bluetooth desconectado</div>
+
+<div class="controls">
+
+ <div class="accelerator-group">
+
+  <div class="accelerator-box">
+   <div class="label">A</div>
+   <div class="joy" id="throttle">
+    <div class="stick" id="throttleStick"></div>
+   </div>
+  </div>
+
+  <div class="brake-box">
+   <div class="label">FRENO</div>
+   <div class="brake-track" id="brakeTrack">
+    <div class="brake-stick" id="brakeStick"></div>
+   </div>
+  </div>
+
+ </div>
+
+ <div class="joybox">
+  <div class="label">D</div>
+  <div class="joy" id="steer">
+   <div class="stick" id="steerStick"></div>
+  </div>
+ </div>
+
+</div>
+
+<div class="buttons">
+
+ <button class="light" data-bit="1" title="Cruce" aria-label="Cruce">
+  <svg viewBox="0 0 24 24">
+   <path d="M3 12h5"/>
+   <path d="M8 7a7 7 0 0 1 0 10"/>
+   <path d="M12 7l3-2M12 12h5M12 17l3 2"/>
+   <path d="M18 7l3-2M18 12h3M18 17l3 2"/>
+  </svg>
+ </button>
+
+ <button class="light" data-bit="2" title="Largas" aria-label="Largas">
+  <svg viewBox="0 0 24 24">
+   <path d="M3 12h5"/>
+   <path d="M8 7a7 7 0 0 1 0 10"/>
+   <path d="M12 6h9M12 12h9M12 18h9"/>
+  </svg>
+ </button>
+
+ <button class="light" data-bit="3" title="Emergencia" aria-label="Emergencia">
+  <svg viewBox="0 0 24 24">
+   <path d="M12 3 22 20H2L12 3Z"/>
+   <path d="M12 9v5M12 17h.01"/>
+  </svg>
+ </button>
+
+ <button class="light" data-bit="4" title="Izquierda" aria-label="Izquierda">
+  <svg viewBox="0 0 24 24">
+   <path d="M19 12H5M12 5l-7 7 7 7"/>
+  </svg>
+ </button>
+
+ <button class="light" data-bit="5" title="Derecha" aria-label="Derecha">
+  <svg viewBox="0 0 24 24">
+   <path d="M5 12h14M12 5l7 7-7 7"/>
+  </svg>
+ </button>
+
+ <button class="light emergency" data-bit="6" title="Freno de emergencia" aria-label="Freno de emergencia">
+  <svg viewBox="0 0 24 24">
+   <path d="M7 3h10l4 4v10l-4 4H7l-4-4V7l4-4Z"/>
+   <path d="M12 7v6M12 16h.01"/>
+  </svg>
+ </button>
+
+ <button class="light launch" data-bit="7" title="Launch Control" aria-label="Launch Control">LC</button>
+
+</div>
+
+<button id="disconnect">DESCONECTAR</button>
+
+<script>
+const SERVICE_UUID="12345678-1234-1234-1234-1234567890ab";
+const CHARACTERISTIC_UUID="12345678-1234-1234-1234-1234567890ac";
+
+let device, characteristic;
+let steering=90, throttle=100, brake=0, flags=0;
+let sendTimer=null, sending=false, connected=false;
+
+const statusText=document.getElementById("status");
+
+document.getElementById("connect").onclick=async()=>{
+ try{
+  if(connected)return;
+
+  statusText.textContent="Buscando 911GT3...";
+
+  device=await navigator.bluetooth.requestDevice({
+   filters:[{name:"911GT3"}],
+   optionalServices:[SERVICE_UUID]
+  });
+
+  device.addEventListener("gattserverdisconnected",disconnected);
+
+  const server=await device.gatt.connect();
+  const service=await server.getPrimaryService(SERVICE_UUID);
+
+  characteristic=await service.getCharacteristic(CHARACTERISTIC_UUID);
+
+  connected=true;
+  statusText.textContent="Conectado a "+device.name;
+
+  clearInterval(sendTimer);
+  sendData();
+  sendTimer=setInterval(sendData,80);
+
+ }catch(e){
+  connected=false;
+  characteristic=null;
+  statusText.textContent="Error: "+e.message;
+ }
+};
+
+async function sendData(){
+ if(!connected||!characteristic||sending)return;
+
+ sending=true;
+
+ const data=new Uint8Array([steering,throttle,flags,brake]);
+
+ try{
+  if(characteristic.properties.writeWithoutResponse&&characteristic.writeValueWithoutResponse){
+   await characteristic.writeValueWithoutResponse(data);
+  }else{
+   await characteristic.writeValue(data);
+  }
+ }catch(e){
+  statusText.textContent="Error enviando datos: "+e.message;
+ }finally{
+  sending=false;
+ }
+}
+
+function disconnected(){
+ clearInterval(sendTimer);
+ sendTimer=null;
+
+ connected=false;
+ sending=false;
+ characteristic=null;
+
+ steering=90;
+ throttle=100;
+ brake=0;
+ flags=0;
+
+ document.querySelectorAll(".light").forEach(button=>button.classList.remove("active"));
+
+ resetSticks();
+
+ statusText.textContent="Bluetooth desconectado";
+}
+
+document.getElementById("disconnect").onclick=()=>{
+ clearInterval(sendTimer);
+ sendTimer=null;
+
+ if(device&&device.gatt.connected){
+  device.gatt.disconnect();
+ }else{
+  disconnected();
+ }
+};
+
+function resetSticks(){
+ document.getElementById("steerStick").style.left="32.5%";
+ document.getElementById("steerStick").style.top="32.5%";
+
+ document.getElementById("throttleStick").style.left="32.5%";
+ document.getElementById("throttleStick").style.top="32.5%";
+
+ document.getElementById("brakeStick").style.top="0px";
+}
+
+function setupSteering(){
+ const area=document.getElementById("steer");
+ const stick=document.getElementById("steerStick");
+
+ let active=false;
+
+ function move(e){
+  if(!active)return;
+
+  const rect=area.getBoundingClientRect();
+  const cx=rect.left+rect.width/2;
+  const max=rect.width*.32;
+
+  let dx=e.clientX-cx;
+  dx=Math.max(-max,Math.min(max,dx));
+
+  stick.style.left=(32.5+dx/rect.width*100)+"%";
+  stick.style.top="32.5%";
+
+  steering=Math.max(0,Math.min(180,Math.round(90+dx/max*90)));
+ }
+
+ function reset(){
+  active=false;
+  stick.style.left="32.5%";
+  stick.style.top="32.5%";
+  steering=90;
+ }
+
+ area.addEventListener("pointerdown",e=>{
+  active=true;
+  area.setPointerCapture(e.pointerId);
+  move(e);
+ });
+
+ area.addEventListener("pointermove",move);
+ area.addEventListener("pointerup",reset);
+ area.addEventListener("pointercancel",reset);
+}
+
+function setupThrottle(){
+ const area=document.getElementById("throttle");
+ const stick=document.getElementById("throttleStick");
+
+ let active=false;
+
+ function move(e){
+  if(!active)return;
+
+  const rect=area.getBoundingClientRect();
+  const cy=rect.top+rect.height/2;
+  const max=rect.height*.32;
+
+  let dy=e.clientY-cy;
+  dy=Math.max(-max,Math.min(max,dy));
+
+  stick.style.top=(32.5+dy/rect.height*100)+"%";
+  stick.style.left="32.5%";
+
+  throttle=Math.max(0,Math.min(200,Math.round(100-dy/max*100)));
+ }
+
+ function reset(){
+  active=false;
+  stick.style.top="32.5%";
+  stick.style.left="32.5%";
+  throttle=100;
+ }
+
+ area.addEventListener("pointerdown",e=>{
+  active=true;
+  area.setPointerCapture(e.pointerId);
+  move(e);
+ });
+
+ area.addEventListener("pointermove",move);
+ area.addEventListener("pointerup",reset);
+ area.addEventListener("pointercancel",reset);
+}
+
+function setupBrake(){
+ const area=document.getElementById("brakeTrack");
+ const stick=document.getElementById("brakeStick");
+
+ let active=false;
+
+ function move(e){
+  if(!active)return;
+
+  const rect=area.getBoundingClientRect();
+  const stickHeight=stick.offsetHeight;
+  const max=rect.height-stickHeight;
+
+  let y=e.clientY-rect.top-stickHeight/2;
+
+  y=Math.max(stickHeight/2,Math.min(rect.height-stickHeight/2,y));
+
+  const position=y-stickHeight/2;
+
+  stick.style.top=position+"px";
+
+  brake=Math.max(0,Math.min(255,Math.round(position/max*255)));
+ }
+
+ function reset(){
+  active=false;
+  stick.style.top="0px";
+  brake=0;
+ }
+
+ area.addEventListener("pointerdown",e=>{
+  active=true;
+  area.setPointerCapture(e.pointerId);
+  move(e);
+ });
+
+ area.addEventListener("pointermove",move);
+ area.addEventListener("pointerup",reset);
+ area.addEventListener("pointercancel",reset);
+}
+
+setupSteering();
+setupThrottle();
+setupBrake();
+
+document.querySelectorAll(".light").forEach(button=>{
+ button.onclick=()=>{
+  const bit=Number(button.dataset.bit);
+
+  flags^=(1<<bit);
+
+  button.classList.toggle("active",!!(flags&(1<<bit)));
+
+  if(bit===7){
+   statusText.textContent=(flags&128)?"LC PREPARADO":"LC DESACTIVADO";
+  }
+
+  sendData();
+ };
+});
+
+let estabaEnVertical=false;
+
+function comprobarOrientacion(){
+ const vertical=window.matchMedia("(orientation: portrait)").matches;
+
+ if(vertical){
+  estabaEnVertical=true;
+
+  steering=90;
+  throttle=100;
+  brake=0;
+
+  resetSticks();
+  sendData();
+
+ }else if(estabaEnVertical){
+  estabaEnVertical=false;
+
+  steering=90;
+  throttle=100;
+  brake=0;
+
+  resetSticks();
+  sendData();
+ }
+}
+
+window.addEventListener("orientationchange",comprobarOrientacion);
+window.addEventListener("resize",comprobarOrientacion);
+
+comprobarOrientacion();
+</script>
+
+</body>
+</html>
