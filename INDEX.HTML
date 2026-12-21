@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC CAR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10141c;color:white;font-family:Arial;text-align:center}
+h1{letter-spacing:4px;margin:22px 0}
+#connect{background:#16a36a;color:white;border:0;border-radius:12px;padding:15px 35px;font-size:18px;font-weight:bold}
+#status{margin:14px;color:#bbb}
+.controls{display:flex;justify-content:space-around;gap:15px;padding:15px;flex-wrap:wrap}
+.joybox{width: min(42vw,220px)}
+.joy{width:100%;aspect-ratio:1;border-radius:50%;background:#252d3b;border:3px solid #536176;position:relative;touch-action:none}
+.stick{width:35%;height:35%;border-radius:50%;background:#16a36a;position:absolute;left:32.5%;top:32.5%;box-shadow:0 3px 12px #000}
+.label{margin:10px;font-weight:bold}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:15px}
+button.light{background:#303b4d;color:white;border:1px solid #607087;border-radius:10px;padding:13px 17px;font-size:14px}
+button.active{background:#d18b16;border-color:#ffc34d}
+#disconnect{background:#a83232;color:white;border:0;border-radius:10px;padding:12px 20px;margin:8px}
+</style>
+</head>
+<body>
+
+<h1>RC CAR</h1>
+<button id="connect">CONECTAR ESP32</button>
+<div id="status">Bluetooth desconectado</div>
+
+<div class="controls">
+  <div class="joybox">
+    <div class="label">DIRECCIÓN</div>
+    <div class="joy" id="steer"><div class="stick" id="steerStick"></div></div>
+  </div>
+  <div class="joybox">
+    <div class="label">ACELERADOR</div>
+    <div class="joy" id="throttle"><div class="stick" id="throttleStick"></div></div>
+  </div>
+</div>
+
+<div class="buttons">
+  <button class="light" data-bit="0">POSICIÓN</button>
+  <button class="light" data-bit="1">CRUCE</button>
+  <button class="light" data-bit="2">LARGAS</button>
+  <button class="light" data-bit="3">INTERMITENTES</button>
+  <button class="light" data-bit="4">IZQUIERDA</button>
+  <button class="light" data-bit="5">DERECHA</button>
+  <button class="light" data-bit="6">FRENO</button>
+</div>
+
+<button id="disconnect">DESCONECTAR</button>
+
+<script>
+const SERVICE_UUID = "12345678-1234-1234-1234-1234567890ab";
+const CHARACTERISTIC_UUID = "12345678-1234-1234-1234-1234567890ac";
+
+let device, characteristic;
+let steering = 90;
+let throttle = 100;
+let flags = 0;
+let sendTimer;
+
+const statusText = document.getElementById("status");
+
+document.getElementById("connect").onclick = async () => {
+  try {
+    statusText.textContent = "Buscando RC_CAR...";
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{name: "RC_CAR"}],
+      optionalServices: [SERVICE_UUID]
+    });
+
+    device.addEventListener("gattserverdisconnected", disconnected);
+
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    characteristic = await service.getCharacteristic(CHARACTERISTIC_UUID);
+
+    statusText.textContent = "Conectado a " + device.name;
+    sendData();
+    sendTimer = setInterval(sendData, 80);
+  } catch(e) {
+    statusText.textContent = "Error: " + e.message;
+  }
+};
+
+async function sendData() {
+  if (!characteristic) return;
+  const data = new Uint8Array([steering, throttle, flags]);
+  try {
+    await characteristic.writeValue(data);
+  } catch(e) {
+    statusText.textContent = "Error enviando datos";
+  }
+}
+
+function disconnected() {
+  clearInterval(sendTimer);
+  characteristic = null;
+  statusText.textContent = "Bluetooth desconectado";
+}
+
+document.getElementById("disconnect").onclick = () => {
+  if (device && device.gatt.connected) device.gatt.disconnect();
+  disconnected();
+};
+
+function setupJoystick(areaId, stickId, type) {
+  const area = document.getElementById(areaId);
+  const stick = document.getElementById(stickId);
+  let active = false;
+
+  function move(e) {
+    if (!active) return;
+    const rect = area.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const max = rect.width * 0.32;
+    let dx = e.clientX - cx;
+    let dy = e.clientY - cy;
+    const distance = Math.hypot(dx, dy);
+    if (distance > max) {
+      dx = dx / distance * max;
+      dy = dy / distance * max;
+    }
+    stick.style.left = (32.5 + dx / rect.width * 100) + "%";
+    stick.style.top = (32.5 + dy / rect.height * 100) + "%";
+
+    if (type === "steer") {
+      steering = Math.round(90 + dx / max * 90);
+      steering = Math.max(0, Math.min(180, steering));
+    } else {
+      throttle = Math.round(100 - dy / max * 100);
+      throttle = Math.max(0, Math.min(200, throttle));
+    }
+  }
+
+  function reset() {
+    active = false;
+    stick.style.left = "32.5%";
+    stick.style.top = "32.5%";
+    if (type === "steer") steering = 90;
+    else throttle = 100;
+  }
+
+  area.addEventListener("pointerdown", e => {
+    active = true;
+    area.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  area.addEventListener("pointermove", move);
+  area.addEventListener("pointerup", reset);
+  area.addEventListener("pointercancel", reset);
+}
+
+setupJoystick("steer", "steerStick", "steer");
+setupJoystick("throttle", "throttleStick", "throttle");
+
+document.querySelectorAll(".light").forEach(button => {
+  button.onclick = () => {
+    const bit = Number(button.dataset.bit);
+    flags ^= (1 << bit);
+    button.classList.toggle("active", !!(flags & (1 << bit)));
+    sendData();
+  };
+});
+</script>
+</body>
+</html>
