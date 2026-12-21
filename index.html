@@ -235,7 +235,6 @@ let sending = false;
 let connected = false;
 
 const statusText = document.getElementById("status");
-const launchButton = document.querySelector('[data-bit="7"]');
 
 document.getElementById("connect").onclick = async () => {
   try {
@@ -268,6 +267,7 @@ document.getElementById("connect").onclick = async () => {
 
 async function sendData() {
   if (!connected || !characteristic || sending) return;
+
   sending = true;
   const data = new Uint8Array([steering, throttle, flags, brake]);
 
@@ -354,15 +354,6 @@ function setupJoystick(areaId, stickId, type) {
         throttle = Math.round(100 - dy / max * 100);
         throttle = Math.max(0, Math.min(200, throttle));
       }
-
-      // LC: al alcanzar el extremo superior, se consume el armado.
-      // El ESP32 ya habrá recibido el bit LC en envíos anteriores.
-      if (throttle >= 198 && brake === 0 && (flags & 128)) {
-        flags &= ~(1 << 7);
-        launchButton.classList.remove("active");
-        statusText.textContent = "¡LAUNCH!";
-        sendData();
-      }
     }
   }
 
@@ -370,6 +361,7 @@ function setupJoystick(areaId, stickId, type) {
     active = false;
     stick.style.left = "32.5%";
     stick.style.top = "32.5%";
+
     if (type === "steer") {
       steering = 90;
     } else {
@@ -383,6 +375,7 @@ function setupJoystick(areaId, stickId, type) {
     area.setPointerCapture(e.pointerId);
     move(e);
   });
+
   area.addEventListener("pointermove", move);
   area.addEventListener("pointerup", reset);
   area.addEventListener("pointercancel", reset);
@@ -395,15 +388,20 @@ document.querySelectorAll(".light").forEach(button => {
   button.onclick = () => {
     const bit = Number(button.dataset.bit);
     flags ^= (1 << bit);
-    button.classList.toggle("active", !!(flags & (1 << bit)));
+
+    button.classList.toggle(
+      "active",
+      !!(flags & (1 << bit))
+    );
+
     if (bit === 7) {
-      statusText.textContent = (flags & 128) ? "LC PREPARADO" : "LC DESACTIVADO";
+      statusText.textContent =
+        (flags & 128) ? "LC PREPARADO" : "LC DESACTIVADO";
     }
+
     sendData();
   };
 });
-
-document.addEventListener("dblclick", e => e.preventDefault());
 </script>
 </body>
 </html>
