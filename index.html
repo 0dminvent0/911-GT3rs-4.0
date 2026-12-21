@@ -1,1007 +1,396 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <title>911 GT3RS</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
+*{
+ box-sizing:border-box;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none;
+ -webkit-tap-highlight-color:transparent
 }
 
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-  touch-action: none;
+html,body{
+ margin:0;
+ padding:0;
+ width:100%;
+ height:100%;
+ height:100dvh;
+ overflow:hidden;
+ overscroll-behavior:none;
+ touch-action:none;
+ background:#10141c
 }
 
-body {
-  background: #10141c;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 12px;
+body{
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ padding:12px
 }
 
-h1 {
-  letter-spacing: 5px;
-  font-size: clamp(25px, 6vw, 38px);
-  margin: 12px 0 16px;
-  font-weight: 900;
+h1{
+ letter-spacing:5px;
+ font-size:clamp(25px,6vw,38px);
+ margin:12px 0 16px;
+ font-weight:900
 }
 
-#connect {
-  background: #1677e8;
-  color: white;
-  border: 0;
-  border-radius: 12px;
-  padding: 14px 28px;
-  font-size: 16px;
-  font-weight: bold;
+#connect{
+ background:#1677e8;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:14px 28px;
+ font-size:16px;
+ font-weight:bold
 }
 
-#connect:active {
-  background: #0958b5;
+#status{
+ margin:12px;
+ color:#bbb;
+ font-size:13px
 }
 
-#status {
-  margin: 12px;
-  color: #bbb;
-  font-size: 13px;
+.controls{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ width:100%;
+ flex:1;
+ min-height:0
 }
 
-/* CONTROLES */
-
-.controls {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  flex: 1;
-  max-height: 48vh;
+.joybox{
+ width:min(43vw,230px);
+ flex-shrink:0
 }
 
-.joybox {
-  width: min(43vw, 230px);
-  flex-shrink: 0;
+.label{
+ margin:10px 0;
+ font-weight:bold;
+ font-size:22px;
+ letter-spacing:2px
 }
 
-.label {
-  margin: 10px 0;
-  font-weight: bold;
-  font-size: 22px;
-  letter-spacing: 2px;
+.joy{
+ width:100%;
+ aspect-ratio:1;
+ border-radius:50%;
+ background:#d3d7dd;
+ border:3px solid #f0f2f5;
+ position:relative;
+ touch-action:none
 }
 
-/* JOYSTICKS */
-
-.joy {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #d3d7dd;
-  border: 3px solid #f0f2f5;
-  position: relative;
-  touch-action: none;
+.stick{
+ width:35%;
+ height:35%;
+ border-radius:50%;
+ background:#858d98;
+ border:3px solid #f4f5f7;
+ position:absolute;
+ left:32.5%;
+ top:32.5%;
+ box-shadow:0 3px 12px #555;
+ pointer-events:none
 }
 
-.stick {
-  width: 35%;
-  height: 35%;
-  border-radius: 50%;
-  background: #858d98;
-  border: 3px solid #f4f5f7;
-  position: absolute;
-  left: 32.5%;
-  top: 32.5%;
-  box-shadow: 0 3px 12px #555;
-  pointer-events: none;
+.accelerator-group{
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ gap:12px;
+ flex-shrink:0
 }
 
-/* ACELERADOR Y FRENO */
-
-.accelerator-group {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  flex-shrink: 0;
+.accelerator-box{
+ width:min(43vw,210px);
+ flex-shrink:0
 }
 
-.accelerator-box {
-  width: min(36vw, 190px);
-  flex-shrink: 0;
+.brake-box{
+ width:58px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ flex-shrink:0
 }
 
-.brake-box {
-  width: min(13vw, 65px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex-shrink: 0;
+.brake-box .label{
+ font-size:14px;
+ letter-spacing:1px
 }
 
-.brake-box .label {
-  font-size: 15px;
-  letter-spacing: 1px;
+.brake-track{
+ width:100%;
+ height:190px;
+ max-height:45vh;
+ min-height:120px;
+ background:#d3d7dd;
+ border:3px solid #f0f2f5;
+ border-radius:35px;
+ position:relative;
+ touch-action:none;
+ overflow:hidden
 }
 
-.brake-track {
-  width: 100%;
-  height: min(43vw, 190px);
-  max-height: 190px;
-  min-height: 125px;
-  background: #d3d7dd;
-  border: 3px solid #f0f2f5;
-  border-radius: 35px;
-  position: relative;
-  touch-action: none;
-  overflow: hidden;
+.brake-stick{
+ position:absolute;
+ width:70%;
+ aspect-ratio:1;
+ left:15%;
+ top:0;
+ border-radius:50%;
+ background:#858d98;
+ border:3px solid #f4f5f7;
+ box-shadow:0 3px 12px #555;
+ pointer-events:none
 }
 
-.brake-stick {
-  position: absolute;
-  width: 70%;
-  aspect-ratio: 1;
-  left: 15%;
-  top: 0;
-  border-radius: 50%;
-  background: #858d98;
-  border: 3px solid #f4f5f7;
-  box-shadow: 0 3px 12px #555;
-  pointer-events: none;
+.brake-track::after{
+ content:"F";
+ position:absolute;
+ bottom:8px;
+ left:0;
+ right:0;
+ color:#424a55;
+ font-size:13px;
+ font-weight:bold;
+ pointer-events:none
 }
 
-.brake-track::after {
-  content: "F";
-  position: absolute;
-  bottom: 8px;
-  left: 0;
-  right: 0;
-  color: #424a55;
-  font-size: 13px;
-  font-weight: bold;
-  pointer-events: none;
+.buttons{
+ display:flex;
+ flex-wrap:nowrap;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding:8px 2px;
+ width:100%;
+ flex-shrink:0
 }
 
-/* BOTONES */
-
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 4px;
-  width: 100%;
+button.light{
+ width:58px;
+ height:58px;
+ padding:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:radial-gradient(circle at 35% 28%,#526176,#263244 70%);
+ color:#e8edf5;
+ border:2px solid #718096;
+ border-radius:50%;
+ box-shadow:0 4px 9px #080b10,inset 0 1px 3px #ffffff30;
+ cursor:pointer;
+ flex-shrink:0
 }
 
-button.light {
-  width: 58px;
-  height: 58px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 35% 28%, #526176, #263244 70%);
-  color: #e8edf5;
-  border: 2px solid #718096;
-  border-radius: 50%;
-  box-shadow: 0 4px 9px #080b10, inset 0 1px 3px #ffffff30;
-  cursor: pointer;
-  transition: background .12s, box-shadow .12s, transform .12s;
+button.light svg{
+ width:25px;
+ height:25px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:2;
+ stroke-linecap:round;
+ stroke-linejoin:round
 }
 
-button.light svg {
-  width: 25px;
-  height: 25px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+button.light:active{
+ transform:scale(.93)
 }
 
-button.light:active {
-  transform: scale(.93);
+button.light.active{
+ color:#fff4d5;
+ background:radial-gradient(circle at 35% 28%,#f0b94e,#a65c08 75%);
+ border-color:#ffd27b;
+ box-shadow:0 0 13px #f4a62380,inset 0 1px 4px #ffffff70
 }
 
-button.light.active {
-  color: #fff4d5;
-  background: radial-gradient(circle at 35% 28%, #f0b94e, #a65c08 75%);
-  border-color: #ffd27b;
-  box-shadow: 0 0 13px #f4a62380, inset 0 1px 4px #ffffff70;
+button.light.emergency{
+ background:radial-gradient(circle at 35% 28%,#9d4545,#581c25 75%);
+ border-color:#c86a6a
 }
 
-button.light.emergency {
-  background: radial-gradient(circle at 35% 28%, #9d4545, #581c25 75%);
-  border-color: #c86a6a;
+button.light.emergency.active{
+ background:radial-gradient(circle at 35% 28%,#ff5555,#b40000 75%);
+ border-color:#ff9999;
+ box-shadow:0 0 16px #ff202080
 }
 
-button.light.emergency.active {
-  background: radial-gradient(circle at 35% 28%, #ff5555, #b40000 75%);
-  border-color: #ff9999;
-  box-shadow: 0 0 16px #ff202080;
+button.light.launch{
+ font-size:17px;
+ font-weight:900;
+ letter-spacing:1px;
+ color:#ff7777;
+ background:radial-gradient(circle at 35% 28%,#66363d,#30151d 75%);
+ border-color:#a64b58
 }
 
-button.light.launch {
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  color: #ff7777;
-  background: radial-gradient(circle at 35% 28%, #66363d, #30151d 75%);
-  border-color: #a64b58;
+button.light.launch.active{
+ color:white;
+ background:radial-gradient(circle at 35% 28%,#ff5656,#a00016 75%);
+ border-color:#ff9a9a;
+ box-shadow:0 0 18px #ff2020a0
 }
 
-button.light.launch.active {
-  color: white;
-  background: radial-gradient(circle at 35% 28%, #ff5656, #a00016 75%);
-  border-color: #ff9a9a;
-  box-shadow: 0 0 18px #ff2020a0;
+#disconnect{
+ background:#a83232;
+ color:white;
+ border:0;
+ border-radius:10px;
+ padding:10px 22px;
+ margin:4px;
+ font-weight:bold;
+ flex-shrink:0
 }
 
-#disconnect {
-  background: #a83232;
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  padding: 12px 22px;
-  margin: 8px;
-  font-weight: bold;
+#rotateNotice{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ background:#10141c;
+ color:white;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ gap:15px;
+ padding:25px
 }
 
-/* AVISO DE ORIENTACIÓN */
-
-#rotateNotice {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #10141c;
-  color: white;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 15px;
-  padding: 25px;
+#rotateNotice svg{
+ width:85px;
+ height:85px;
+ animation:rotatePhone 1.8s infinite ease-in-out
 }
 
-#rotateNotice svg {
-  width: 85px;
-  height: 85px;
-  animation: rotatePhone 1.8s infinite ease-in-out;
+@keyframes rotatePhone{
+ 0%,100%{transform:rotate(0deg)}
+ 50%{transform:rotate(90deg)}
 }
 
-@keyframes rotatePhone {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(90deg); }
+@media (orientation:portrait){
+ body>:not(#rotateNotice){
+  visibility:hidden!important
+ }
+ #rotateNotice{
+  display:flex
+ }
 }
 
-@media (orientation: portrait) {
-  body > :not(#rotateNotice) {
-    visibility: hidden !important;
-  }
-
-  #rotateNotice {
-    display: flex;
-  }
-}
-
-/* AJUSTE GENERAL PANTALLAS BAJAS */
-
-@media (max-height: 650px) {
-  h1 {
-    margin: 5px 0 8px;
-    font-size: 25px;
-  }
-
-  #status {
-    margin: 5px;
-  }
-
-  .controls {
-    max-height: 43vh;
-  }
-
-  .buttons {
-    gap: 7px;
-    padding: 7px;
-  }
-
-  button.light {
-    width: 49px;
-    height: 49px;
-  }
-
-  button.light svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  .brake-track {
-    height: min(39vh, 155px);
-    min-height: 110px;
-  }
-}
-
-/* IPHONE EN HORIZONTAL */
-
-@media (orientation: landscape) and (max-height: 650px) {
-
-  body {
-    padding: 3px 12px;
-    justify-content: flex-start;
-  }
-
-  h1 {
-    font-size: 21px;
-    letter-spacing: 3px;
-    margin: 1px 0 3px;
-  }
-
-  #connect {
-    padding: 6px 16px;
-    font-size: 12px;
-  }
-
-  #status {
-    margin: 2px;
-    font-size: 10px;
-  }
-
-  /* ZONA DE JOYSTICKS */
-
-  .controls {
-    flex: 0 0 34vh;
-    height: 34vh;
-    max-height: 140px;
-    min-height: 105px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin: 0;
-  }
-
-  /* ACELERADOR Y FRENO JUNTOS */
-
-  .accelerator-group {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-
-  .accelerator-box {
-    width: min(28vh, 135px);
-  }
-
-  .brake-box {
-    width: 39px;
-    flex-shrink: 0;
-  }
-
-  .brake-box .label {
-    font-size: 9px;
-    margin: 1px 0 3px;
-  }
-
-  .brake-track {
-    width: 39px;
-    height: min(25vh, 105px);
-    min-height: 85px;
-    max-height: 105px;
-  }
-
-  .brake-stick {
-    width: 70%;
-    left: 15%;
-  }
-
-  /* DIRECCIÓN */
-
-  .joybox {
-    width: min(28vh, 135px);
-    flex-shrink: 0;
-  }
-
-  .label {
-    font-size: 14px;
-    margin: 1px 0 3px;
-  }
-
-  /* BOTONES EN UNA SOLA FILA */
-
-  .buttons {
-    flex: 0 0 auto;
-    width: 100%;
-    flex-wrap: nowrap;
-    justify-content: center;
-    gap: clamp(5px, 1.3vw, 10px);
-    padding: 3px 0;
-    margin-top: 2px;
-  }
-
-  button.light {
-    width: clamp(35px, 9vh, 43px);
-    height: clamp(35px, 9vh, 43px);
-    flex-shrink: 0;
-  }
-
-  button.light svg {
-    width: 19px;
-    height: 19px;
-  }
-
-  button.light.launch {
-    font-size: 13px;
-  }
-
-  /* DESCONECTAR SIEMPRE VISIBLE */
-
-  #disconnect {
-    display: block;
-    flex: 0 0 auto;
-    padding: 6px 16px;
-    margin: 3px 0;
-    font-size: 11px;
-    min-height: 28px;
-  }
-}
-</style>
-</head>
-
-<body>
-
-<div id="rotateNotice">
-  <svg viewBox="0 0 100 100" fill="none"
-       stroke="white" stroke-width="5">
-    <rect x="29" y="12" width="42" height="76" rx="8"/>
-    <path d="M43 20h14M46 79h8"/>
-  </svg>
-
-  <h2>911 GT3RS</h2>
-  <p>GIRA EL IPHONE EN HORIZONTAL</p>
-
-  <p style="color:#888;font-size:13px">
-    Esta aplicación solo funciona en horizontal
-  </p>
-</div>
-
-<h1>911 GT3RS</h1>
-
-<button id="connect">CONECTAR ESP32</button>
-
-<div id="status">Bluetooth desconectado</div>
-
-<div class="controls">
-
-  <!-- ACELERADOR Y FRENO -->
-
-  <div class="accelerator-group">
-
-    <div class="accelerator-box">
-      <div class="label">A</div>
-
-      <div class="joy" id="throttle">
-        <div class="stick" id="throttleStick"></div>
-      </div>
-    </div>
-
-    <div class="brake-box">
-      <div class="label">FRENO</div>
-
-      <div class="brake-track" id="brakeTrack">
-        <div class="brake-stick" id="brakeStick"></div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- DIRECCIÓN -->
-
-  <div class="joybox">
-    <div class="label">D</div>
-
-    <div class="joy" id="steer">
-      <div class="stick" id="steerStick"></div>
-    </div>
-  </div>
-
-</div>
-
-<!-- BOTONES -->
-
-<div class="buttons">
-
-  <button class="light" data-bit="1" title="Cruce" aria-label="Cruce">
-    <svg viewBox="0 0 24 24">
-      <path d="M3 12h5"/>
-      <path d="M8 7a7 7 0 0 1 0 10"/>
-      <path d="M12 7l3-2M12 12h5M12 17l3 2"/>
-      <path d="M18 7l3-2M18 12h3M18 17l3 2"/>
-    </svg>
-  </button>
-
-  <button class="light" data-bit="2" title="Largas" aria-label="Largas">
-    <svg viewBox="0 0 24 24">
-      <path d="M3 12h5"/>
-      <path d="M8 7a7 7 0 0 1 0 10"/>
-      <path d="M12 6h9M12 12h9M12 18h9"/>
-    </svg>
-  </button>
-
-  <button class="light" data-bit="3" title="Emergencia" aria-label="Emergencia">
-    <svg viewBox="0 0 24 24">
-      <path d="M12 3 22 20H2L12 3Z"/>
-      <path d="M12 9v5M12 17h.01"/>
-    </svg>
-  </button>
-
-  <button class="light" data-bit="4" title="Izquierda" aria-label="Izquierda">
-    <svg viewBox="0 0 24 24">
-      <path d="M19 12H5M12 5l-7 7 7 7"/>
-    </svg>
-  </button>
-
-  <button class="light" data-bit="5" title="Derecha" aria-label="Derecha">
-    <svg viewBox="0 0 24 24">
-      <path d="M5 12h14M12 5l7 7-7 7"/>
-    </svg>
-  </button>
-
-  <button class="light emergency" data-bit="6" title="Freno de emergencia" aria-label="Freno de emergencia">
-    <svg viewBox="0 0 24 24">
-      <path d="M7 3h10l4 4v10l-4 4H7l-4-4V7l4-4Z"/>
-      <path d="M12 7v6M12 16h.01"/>
-    </svg>
-  </button>
-
-  <button class="light launch" data-bit="7" title="Launch Control" aria-label="Launch Control">
-    LC
-  </button>
-
-</div>
-
-<button id="disconnect">DESCONECTAR</button>
-
-<script>
-
-const SERVICE_UUID =
-"12345678-1234-1234-1234-1234567890ab";
-
-const CHARACTERISTIC_UUID =
-"12345678-1234-1234-1234-1234567890ac";
-
-let device;
-let characteristic;
-
-let steering = 90;
-let throttle = 100;
-let brake = 0;
-let flags = 0;
-
-let sendTimer = null;
-let sending = false;
-let connected = false;
-
-/* BLUETOOTH */
-
-const statusText = document.getElementById("status");
-
-document.getElementById("connect").onclick = async () => {
-
-  try {
-
-    if (connected) return;
-
-    statusText.textContent = "Buscando 911GT3...";
-
-    device = await navigator.bluetooth.requestDevice({
-      filters: [{name: "911GT3"}],
-      optionalServices: [SERVICE_UUID]
-    });
-
-    device.addEventListener(
-      "gattserverdisconnected",
-      disconnected
-    );
-
-    const server = await device.gatt.connect();
-
-    const service =
-      await server.getPrimaryService(SERVICE_UUID);
-
-    characteristic =
-      await service.getCharacteristic(CHARACTERISTIC_UUID);
-
-    connected = true;
-
-    statusText.textContent =
-      "Conectado a " + device.name;
-
-    clearInterval(sendTimer);
-
-    sendData();
-
-    sendTimer = setInterval(sendData, 80);
-
-  } catch(e) {
-
-    connected = false;
-    characteristic = null;
-
-    statusText.textContent = "Error: " + e.message;
-
-  }
-};
-
-/* ENVÍO DE LOS CUATRO BYTES */
-
-async function sendData() {
-
-  if (!connected || !characteristic || sending) return;
-
-  sending = true;
-
-  const data = new Uint8Array([
-    steering,
-    throttle,
-    flags,
-    brake
-  ]);
-
-  try {
-
-    if (
-      characteristic.properties.writeWithoutResponse &&
-      characteristic.writeValueWithoutResponse
-    ) {
-
-      await characteristic.writeValueWithoutResponse(data);
-
-    } else {
-
-      await characteristic.writeValue(data);
-
-    }
-
-  } catch(e) {
-
-    statusText.textContent =
-      "Error enviando datos: " + e.message;
-
-  } finally {
-
-    sending = false;
-
-  }
-}
-
-/* DESCONECTAR */
-
-function disconnected() {
-
-  clearInterval(sendTimer);
-  sendTimer = null;
-
-  connected = false;
-  sending = false;
-  characteristic = null;
-
-  steering = 90;
-  throttle = 100;
-  brake = 0;
-  flags = 0;
-
-  document.querySelectorAll(".light").forEach(button => {
-    button.classList.remove("active");
-  });
-
-  resetSticks();
-
-  statusText.textContent = "Bluetooth desconectado";
-}
-
-document.getElementById("disconnect").onclick = () => {
-
-  clearInterval(sendTimer);
-  sendTimer = null;
-
-  if (device && device.gatt.connected) {
-    device.gatt.disconnect();
-  } else {
-    disconnected();
-  }
-
-};
-
-/* REINICIAR JOYSTICKS */
-
-function resetSticks() {
-
-  document.getElementById("steerStick").style.left = "32.5%";
-  document.getElementById("steerStick").style.top = "32.5%";
-
-  document.getElementById("throttleStick").style.left = "32.5%";
-  document.getElementById("throttleStick").style.top = "32.5%";
-
-  document.getElementById("brakeStick").style.top = "0px";
-
-}
-
-/* DIRECCIÓN */
-
-function setupSteering() {
-
-  const area = document.getElementById("steer");
-  const stick = document.getElementById("steerStick");
-
-  let active = false;
-
-  function move(e) {
-
-    if (!active) return;
-
-    const rect = area.getBoundingClientRect();
-
-    const cx = rect.left + rect.width / 2;
-    const max = rect.width * 0.32;
-
-    let dx = e.clientX - cx;
-
-    dx = Math.max(-max, Math.min(max, dx));
-
-    stick.style.left =
-      (32.5 + dx / rect.width * 100) + "%";
-
-    stick.style.top = "32.5%";
-
-    steering = Math.round(90 + dx / max * 90);
-
-    steering = Math.max(0, Math.min(180, steering));
-
-  }
-
-  function reset() {
-
-    active = false;
-
-    stick.style.left = "32.5%";
-    stick.style.top = "32.5%";
-
-    steering = 90;
-
-  }
-
-  area.addEventListener("pointerdown", e => {
-    active = true;
-    area.setPointerCapture(e.pointerId);
-    move(e);
-  });
-
-  area.addEventListener("pointermove", move);
-  area.addEventListener("pointerup", reset);
-  area.addEventListener("pointercancel", reset);
-
-}
-
-/* ACELERADOR */
-
-function setupThrottle() {
-
-  const area = document.getElementById("throttle");
-  const stick = document.getElementById("throttleStick");
-
-  let active = false;
-
-  function move(e) {
-
-    if (!active) return;
-
-    const rect = area.getBoundingClientRect();
-
-    const cy = rect.top + rect.height / 2;
-    const max = rect.height * 0.32;
-
-    let dy = e.clientY - cy;
-
-    dy = Math.max(-max, Math.min(max, dy));
-
-    stick.style.top =
-      (32.5 + dy / rect.height * 100) + "%";
-
-    stick.style.left = "32.5%";
-
-    throttle = Math.round(100 - dy / max * 100);
-
-    throttle = Math.max(0, Math.min(200, throttle));
-
-  }
-
-  function reset() {
-
-    active = false;
-
-    stick.style.top = "32.5%";
-    stick.style.left = "32.5%";
-
-    throttle = 100;
-
-  }
-
-  area.addEventListener("pointerdown", e => {
-    active = true;
-    area.setPointerCapture(e.pointerId);
-    move(e);
-  });
-
-  area.addEventListener("pointermove", move);
-  area.addEventListener("pointerup", reset);
-  area.addEventListener("pointercancel", reset);
-
-}
-
-/* FRENO INDEPENDIENTE */
-
-function setupBrake() {
-
-  const area = document.getElementById("brakeTrack");
-  const stick = document.getElementById("brakeStick");
-
-  let active = false;
-
-  function move(e) {
-
-    if (!active) return;
-
-    const rect = area.getBoundingClientRect();
-
-    const stickHeight = stick.offsetHeight;
-    const max = rect.height - stickHeight;
-
-    let y = e.clientY - rect.top - stickHeight / 2;
-
-    y = Math.max(
-      stickHeight / 2,
-      Math.min(rect.height - stickHeight / 2, y)
-    );
-
-    const position = y - stickHeight / 2;
-
-    stick.style.top = position + "px";
-
-    brake = Math.round(position / max * 255);
-
-    brake = Math.max(0, Math.min(255, brake));
-
-  }
-
-  function reset() {
-
-    active = false;
-
-    stick.style.top = "0px";
-
-    brake = 0;
-
-  }
-
-  area.addEventListener("pointerdown", e => {
-    active = true;
-    area.setPointerCapture(e.pointerId);
-    move(e);
-  });
-
-  area.addEventListener("pointermove", move);
-  area.addEventListener("pointerup", reset);
-  area.addEventListener("pointercancel", reset);
-
-}
-
-/* INICIALIZAR JOYSTICKS */
-
-setupSteering();
-setupThrottle();
-setupBrake();
-
-/* BOTONES DE LUCES Y LAUNCH CONTROL */
-
-document.querySelectorAll(".light").forEach(button => {
-
-  button.onclick = () => {
-
-    const bit = Number(button.dataset.bit);
-
-    flags ^= (1 << bit);
-
-    button.classList.toggle(
-      "active",
-      !!(flags & (1 << bit))
-    );
-
-    if (bit === 7) {
-
-      statusText.textContent =
-        (flags & 128)
-        ? "LC PREPARADO"
-        : "LC DESACTIVADO";
-
-    }
-
-    sendData();
-
-  };
-
-});
-
-/* ORIENTACIÓN */
-
-let estabaEnVertical = false;
-
-function comprobarOrientacion() {
-
-  const vertical =
-    window.matchMedia("(orientation: portrait)").matches;
-
-  if (vertical) {
-
-    estabaEnVertical = true;
-
-    steering = 90;
-    throttle = 100;
-    brake = 0;
-
-    resetSticks();
-
-    sendData();
-
-  } else if (estabaEnVertical) {
-
-    estabaEnVertical = false;
-
-    steering = 90;
-    throttle = 100;
-    brake = 0;
-
-    resetSticks();
-
-    sendData();
-
-  }
-
-}
-
-window.addEventListener(
-  "orientationchange",
-  comprobarOrientacion
-);
-
-window.addEventListener(
-  "resize",
-  comprobarOrientacion
-);
-
-comprobarOrientacion();
-
-</script>
-
-</body>
-</html>
+@media (orientation:landscape) and (max-height:650px){
+
+ html,body{
+  width:100%;
+  height:100%;
+  height:100dvh;
+  min-height:100dvh;
+  margin:0;
+  padding:0;
+  background:#10141c
+ }
+
+ body{
+  padding:0;
+  justify-content:flex-start;
+  gap:0
+ }
+
+ h1{
+  font-size:21px;
+  letter-spacing:3px;
+  margin:1px 0 3px;
+  line-height:1.1;
+  flex-shrink:0
+ }
+
+ #connect{
+  padding:6px 16px;
+  font-size:12px;
+  flex-shrink:0
+ }
+
+ #status{
+  margin:2px;
+  font-size:10px;
+  flex-shrink:0
+ }
+
+ .controls{
+  flex:1 1 auto;
+  width:100%;
+  height:auto;
+  max-height:none;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0
+ }
+
+ .accelerator-group{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  flex-shrink:0
+ }
+
+ .accelerator-box{
+  width:min(42vh,170px);
+  flex-shrink:0
+ }
+
+ .brake-box{
+  width:48px;
+  flex-shrink:0
+ }
+
+ .brake-box .label{
+  font-size:10px;
+  margin:2px 0 5px
+ }
+
+ .brake-track{
+  width:48px;
+  height:min(34vh,135px);
+  min-height:90px;
+  max-height:135px
+ }
+
+ .brake-stick{
+  width:70%;
+  left:15%
+ }
+
+ .joybox{
+  width:min(42vh,170px);
+  flex-shrink:0
+ }
+
+ .label{
+  font-size:15px;
+  margin:2px 0 5px
+ }
+
+ .buttons{
+  flex:0 0 auto;
+  width:100%;
+  flex-wrap:nowrap;
+  justify-content:space-between;
+  align-items:center
