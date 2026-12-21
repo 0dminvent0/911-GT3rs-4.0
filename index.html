@@ -65,6 +65,8 @@ h1 {
   font-size: 13px;
 }
 
+/* CONTROLES */
+
 .controls {
   display: flex;
   justify-content: space-around;
@@ -77,6 +79,7 @@ h1 {
 
 .joybox {
   width: min(43vw, 230px);
+  flex-shrink: 0;
 }
 
 .label {
@@ -118,10 +121,12 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 9px;
+  flex-shrink: 0;
 }
 
 .accelerator-box {
   width: min(36vw, 190px);
+  flex-shrink: 0;
 }
 
 .brake-box {
@@ -129,6 +134,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .brake-box .label {
@@ -283,15 +289,9 @@ button.light.launch.active {
 }
 
 @keyframes rotatePhone {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(90deg);
-  }
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
 }
-
-/* EN VERTICAL: OCULTAR MANDO */
 
 @media (orientation: portrait) {
   body > :not(#rotateNotice) {
@@ -303,7 +303,7 @@ button.light.launch.active {
   }
 }
 
-/* PANTALLAS BAJAS */
+/* AJUSTE GENERAL PANTALLAS BAJAS */
 
 @media (max-height: 650px) {
   h1 {
@@ -339,12 +339,136 @@ button.light.launch.active {
     min-height: 110px;
   }
 }
+
+/* IPHONE EN HORIZONTAL */
+
+@media (orientation: landscape) and (max-height: 650px) {
+
+  body {
+    padding: 3px 12px;
+    justify-content: flex-start;
+  }
+
+  h1 {
+    font-size: 21px;
+    letter-spacing: 3px;
+    margin: 1px 0 3px;
+  }
+
+  #connect {
+    padding: 6px 16px;
+    font-size: 12px;
+  }
+
+  #status {
+    margin: 2px;
+    font-size: 10px;
+  }
+
+  /* ZONA DE JOYSTICKS */
+
+  .controls {
+    flex: 0 0 34vh;
+    height: 34vh;
+    max-height: 140px;
+    min-height: 105px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+  }
+
+  /* ACELERADOR Y FRENO JUNTOS */
+
+  .accelerator-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .accelerator-box {
+    width: min(28vh, 135px);
+  }
+
+  .brake-box {
+    width: 39px;
+    flex-shrink: 0;
+  }
+
+  .brake-box .label {
+    font-size: 9px;
+    margin: 1px 0 3px;
+  }
+
+  .brake-track {
+    width: 39px;
+    height: min(25vh, 105px);
+    min-height: 85px;
+    max-height: 105px;
+  }
+
+  .brake-stick {
+    width: 70%;
+    left: 15%;
+  }
+
+  /* DIRECCIÓN */
+
+  .joybox {
+    width: min(28vh, 135px);
+    flex-shrink: 0;
+  }
+
+  .label {
+    font-size: 14px;
+    margin: 1px 0 3px;
+  }
+
+  /* BOTONES EN UNA SOLA FILA */
+
+  .buttons {
+    flex: 0 0 auto;
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: clamp(5px, 1.3vw, 10px);
+    padding: 3px 0;
+    margin-top: 2px;
+  }
+
+  button.light {
+    width: clamp(35px, 9vh, 43px);
+    height: clamp(35px, 9vh, 43px);
+    flex-shrink: 0;
+  }
+
+  button.light svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  button.light.launch {
+    font-size: 13px;
+  }
+
+  /* DESCONECTAR SIEMPRE VISIBLE */
+
+  #disconnect {
+    display: block;
+    flex: 0 0 auto;
+    padding: 6px 16px;
+    margin: 3px 0;
+    font-size: 11px;
+    min-height: 28px;
+  }
+}
 </style>
 </head>
 
 <body>
-
-<!-- AVISO DE GIRO -->
 
 <div id="rotateNotice">
   <svg viewBox="0 0 100 100" fill="none"
@@ -354,7 +478,6 @@ button.light.launch.active {
   </svg>
 
   <h2>911 GT3RS</h2>
-
   <p>GIRA EL IPHONE EN HORIZONTAL</p>
 
   <p style="color:#888;font-size:13px">
@@ -404,7 +527,7 @@ button.light.launch.active {
 
 </div>
 
-<!-- BOTONES DE LUCES -->
+<!-- BOTONES -->
 
 <div class="buttons">
 
@@ -425,7 +548,7 @@ button.light.launch.active {
     </svg>
   </button>
 
-  <button class="light" data-bit="3" title="Intermitentes de emergencia" aria-label="Emergencia">
+  <button class="light" data-bit="3" title="Emergencia" aria-label="Emergencia">
     <svg viewBox="0 0 24 24">
       <path d="M12 3 22 20H2L12 3Z"/>
       <path d="M12 9v5M12 17h.01"/>
@@ -451,7 +574,9 @@ button.light.launch.active {
     </svg>
   </button>
 
-  <button class="light launch" data-bit="7" title="Launch Control" aria-label="Launch Control">LC</button>
+  <button class="light launch" data-bit="7" title="Launch Control" aria-label="Launch Control">
+    LC
+  </button>
 
 </div>
 
@@ -477,12 +602,14 @@ let sendTimer = null;
 let sending = false;
 let connected = false;
 
-const statusText = document.getElementById("status");
-
 /* BLUETOOTH */
 
+const statusText = document.getElementById("status");
+
 document.getElementById("connect").onclick = async () => {
+
   try {
+
     if (connected) return;
 
     statusText.textContent = "Buscando 911GT3...";
@@ -517,14 +644,16 @@ document.getElementById("connect").onclick = async () => {
     sendTimer = setInterval(sendData, 80);
 
   } catch(e) {
+
     connected = false;
     characteristic = null;
 
     statusText.textContent = "Error: " + e.message;
+
   }
 };
 
-/* ENVÍO BLE: 4 BYTES */
+/* ENVÍO DE LOS CUATRO BYTES */
 
 async function sendData() {
 
@@ -545,9 +674,13 @@ async function sendData() {
       characteristic.properties.writeWithoutResponse &&
       characteristic.writeValueWithoutResponse
     ) {
+
       await characteristic.writeValueWithoutResponse(data);
+
     } else {
+
       await characteristic.writeValue(data);
+
     }
 
   } catch(e) {
@@ -556,11 +689,13 @@ async function sendData() {
       "Error enviando datos: " + e.message;
 
   } finally {
+
     sending = false;
+
   }
 }
 
-/* DESCONEXIÓN */
+/* DESCONECTAR */
 
 function disconnected() {
 
@@ -576,9 +711,9 @@ function disconnected() {
   brake = 0;
   flags = 0;
 
-  document.querySelectorAll(".light").forEach(b =>
-    b.classList.remove("active")
-  );
+  document.querySelectorAll(".light").forEach(button => {
+    button.classList.remove("active");
+  });
 
   resetSticks();
 
@@ -595,9 +730,10 @@ document.getElementById("disconnect").onclick = () => {
   } else {
     disconnected();
   }
+
 };
 
-/* REINICIAR CONTROLES */
+/* REINICIAR JOYSTICKS */
 
 function resetSticks() {
 
@@ -608,9 +744,10 @@ function resetSticks() {
   document.getElementById("throttleStick").style.top = "32.5%";
 
   document.getElementById("brakeStick").style.top = "0px";
+
 }
 
-/* DIRECCIÓN: SOLO HORIZONTAL */
+/* DIRECCIÓN */
 
 function setupSteering() {
 
@@ -626,7 +763,6 @@ function setupSteering() {
     const rect = area.getBoundingClientRect();
 
     const cx = rect.left + rect.width / 2;
-
     const max = rect.width * 0.32;
 
     let dx = e.clientX - cx;
@@ -641,6 +777,7 @@ function setupSteering() {
     steering = Math.round(90 + dx / max * 90);
 
     steering = Math.max(0, Math.min(180, steering));
+
   }
 
   function reset() {
@@ -651,6 +788,7 @@ function setupSteering() {
     stick.style.top = "32.5%";
 
     steering = 90;
+
   }
 
   area.addEventListener("pointerdown", e => {
@@ -662,9 +800,10 @@ function setupSteering() {
   area.addEventListener("pointermove", move);
   area.addEventListener("pointerup", reset);
   area.addEventListener("pointercancel", reset);
+
 }
 
-/* ACELERADOR: SOLO VERTICAL */
+/* ACELERADOR */
 
 function setupThrottle() {
 
@@ -680,7 +819,6 @@ function setupThrottle() {
     const rect = area.getBoundingClientRect();
 
     const cy = rect.top + rect.height / 2;
-
     const max = rect.height * 0.32;
 
     let dy = e.clientY - cy;
@@ -695,6 +833,7 @@ function setupThrottle() {
     throttle = Math.round(100 - dy / max * 100);
 
     throttle = Math.max(0, Math.min(200, throttle));
+
   }
 
   function reset() {
@@ -705,6 +844,7 @@ function setupThrottle() {
     stick.style.left = "32.5%";
 
     throttle = 100;
+
   }
 
   area.addEventListener("pointerdown", e => {
@@ -716,6 +856,7 @@ function setupThrottle() {
   area.addEventListener("pointermove", move);
   area.addEventListener("pointerup", reset);
   area.addEventListener("pointercancel", reset);
+
 }
 
 /* FRENO INDEPENDIENTE */
@@ -734,7 +875,6 @@ function setupBrake() {
     const rect = area.getBoundingClientRect();
 
     const stickHeight = stick.offsetHeight;
-
     const max = rect.height - stickHeight;
 
     let y = e.clientY - rect.top - stickHeight / 2;
@@ -751,6 +891,7 @@ function setupBrake() {
     brake = Math.round(position / max * 255);
 
     brake = Math.max(0, Math.min(255, brake));
+
   }
 
   function reset() {
@@ -760,6 +901,7 @@ function setupBrake() {
     stick.style.top = "0px";
 
     brake = 0;
+
   }
 
   area.addEventListener("pointerdown", e => {
@@ -771,15 +913,16 @@ function setupBrake() {
   area.addEventListener("pointermove", move);
   area.addEventListener("pointerup", reset);
   area.addEventListener("pointercancel", reset);
+
 }
 
-/* ACTIVAR CONTROLES */
+/* INICIALIZAR JOYSTICKS */
 
 setupSteering();
 setupThrottle();
 setupBrake();
 
-/* BOTONES */
+/* BOTONES DE LUCES Y LAUNCH CONTROL */
 
 document.querySelectorAll(".light").forEach(button => {
 
@@ -800,9 +943,11 @@ document.querySelectorAll(".light").forEach(button => {
         (flags & 128)
         ? "LC PREPARADO"
         : "LC DESACTIVADO";
+
     }
 
     sendData();
+
   };
 
 });
@@ -839,7 +984,9 @@ function comprobarOrientacion() {
     resetSticks();
 
     sendData();
+
   }
+
 }
 
 window.addEventListener(
@@ -858,4 +1005,3 @@ comprobarOrientacion();
 
 </body>
 </html>
-
