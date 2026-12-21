@@ -47,13 +47,17 @@ h1 {
 }
 
 #connect {
-  background: #16a36a;
+  background: #1677e8;
   color: white;
   border: 0;
   border-radius: 12px;
   padding: 14px 28px;
   font-size: 16px;
   font-weight: bold;
+}
+
+#connect:active {
+  background: #0958b5;
 }
 
 #status {
@@ -80,8 +84,8 @@ h1 {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #252d3b;
-  border: 3px solid #536176;
+  background: #d3d7dd;
+  border: 3px solid #f0f2f5;
   position: relative;
   touch-action: none;
 }
@@ -90,19 +94,20 @@ h1 {
   width: 35%;
   height: 35%;
   border-radius: 50%;
-  background: #16a36a;
+  background: #858d98;
+  border: 3px solid #f4f5f7;
   position: absolute;
   left: 32.5%;
   top: 32.5%;
-  box-shadow: 0 3px 12px #000;
+  box-shadow: 0 3px 12px #555;
   pointer-events: none;
 }
 
 .label {
   margin: 10px 0;
   font-weight: bold;
-  font-size: 14px;
-  letter-spacing: 1px;
+  font-size: 22px;
+  letter-spacing: 2px;
 }
 
 .buttons {
@@ -168,17 +173,15 @@ button.emergency.active {
 
 <div class="controls">
 
-  <!-- ACELERADOR A LA IZQUIERDA -->
   <div class="joybox">
-    <div class="label">ACELERADOR / FRENO</div>
+    <div class="label">A</div>
     <div class="joy" id="throttle">
       <div class="stick" id="throttleStick"></div>
     </div>
   </div>
 
-  <!-- DIRECCIÓN A LA DERECHA -->
   <div class="joybox">
-    <div class="label">DIRECCIÓN</div>
+    <div class="label">D</div>
     <div class="joy" id="steer">
       <div class="stick" id="steerStick"></div>
     </div>
@@ -213,12 +216,20 @@ let throttle = 100;
 let brake = 0;
 let flags = 0;
 
-let sendTimer;
+let sendTimer = null;
+let sending = false;
+let connected = false;
 
 const statusText = document.getElementById("status");
 
+// ========================================
+// CONEXIÓN BLUETOOTH
+// ========================================
+
 document.getElementById("connect").onclick = async () => {
   try {
+    if (connected) return;
+
     statusText.textContent = "Buscando RC_CAR...";
 
     device = await navigator.bluetooth.requestDevice({
@@ -232,25 +243,46 @@ document.getElementById("connect").onclick = async () => {
     );
 
     const server = await device.gatt.connect();
-    const service = await server.getPrimaryService(SERVICE_UUID);
+
+    const service =
+      await server.getPrimaryService(SERVICE_UUID);
 
     characteristic =
       await service.getCharacteristic(CHARACTERISTIC_UUID);
 
+    connected = true;
+
     statusText.textContent = "Conectado a " + device.name;
 
+    // Enviar datos periódicamente sin acumular escrituras.
+    clearInterval(sendTimer);
+
     sendData();
-    sendTimer = setInterval(sendData, 80);
+
+    sendTimer = setInterval(() => {
+      sendData();
+    }, 80);
 
   } catch(e) {
+    connected = false;
+    characteristic = null;
     statusText.textContent = "Error: " + e.message;
   }
 };
 
-async function sendData() {
-  if (!characteristic) return;
+// ========================================
+// ENVÍO BLE SIN ACUMULAR ÓRDENES
+// ========================================
 
-  // DIRECCIÓN, ACELERADOR, BOTONES, FRENO PROPORCIONAL
+async function sendData() {
+
+  if (!connected || !characteristic || sending) {
+    return;
+  }
+
+  sending = true;
+
+  // Se toman los valores actuales justo al enviar.
   const data = new Uint8Array([
     steering,
     throttle,
@@ -259,14 +291,40 @@ async function sendData() {
   ]);
 
   try {
-    await characteristic.writeValue(data);
+
+    // Preferimos escritura sin respuesta BLE.
+    // Si Bluefy no la admite, usamos la escritura normal.
+    if (
+      characteristic.properties.writeWithoutResponse &&
+      characteristic.writeValueWithoutResponse
+    ) {
+      await characteristic.writeValueWithoutResponse(data);
+    } else {
+      await characteristic.writeValue(data);
+    }
+
   } catch(e) {
-    statusText.textContent = "Error enviando datos";
+
+    statusText.textContent = "Error enviando datos: " + e.message;
+
+  } finally {
+
+    sending = false;
+
   }
 }
 
+// ========================================
+// DESCONEXIÓN
+// ========================================
+
 function disconnected() {
+
   clearInterval(sendTimer);
+  sendTimer = null;
+
+  connected = false;
+  sending = false;
   characteristic = null;
 
   steering = 90;
@@ -278,15 +336,30 @@ function disconnected() {
     button.classList.remove("active");
   });
 
+  document.getElementById("steerStick").style.left = "32.5%";
+  document.getElementById("steerStick").style.top = "32.5%";
+
+  document.getElementById("throttleStick").style.left = "32.5%";
+  document.getElementById("throttleStick").style.top = "32.5%";
+
   statusText.textContent = "Bluetooth desconectado";
 }
 
 document.getElementById("disconnect").onclick = () => {
+
+  clearInterval(sendTimer);
+  sendTimer = null;
+
   if (device && device.gatt.connected) {
     device.gatt.disconnect();
+  } else {
+    disconnected();
   }
-  disconnected();
 };
+
+// ========================================
+// JOYSTICKS
+// ========================================
 
 function setupJoystick(areaId, stickId, type) {
 
@@ -296,6 +369,7 @@ function setupJoystick(areaId, stickId, type) {
   let active = false;
 
   function move(e) {
+
     if (!active) return;
 
     const rect = area.getBoundingClientRect();
@@ -324,7 +398,11 @@ function setupJoystick(areaId, stickId, type) {
     if (type === "steer") {
 
       steering = Math.round(90 + dx / max * 90);
-      steering = Math.max(0, Math.min(180, steering));
+
+      steering = Math.max(
+        0,
+        Math.min(180, steering)
+      );
 
     } else {
 
@@ -341,7 +419,7 @@ function setupJoystick(areaId, stickId, type) {
 
       } else {
 
-        // FUNCIONAMIENTO NORMAL DEL ACELERADOR
+        // ACELERACIÓN NORMAL
         brake = 0;
 
         throttle = Math.round(
@@ -378,12 +456,18 @@ function setupJoystick(areaId, stickId, type) {
   });
 
   area.addEventListener("pointermove", move);
+
   area.addEventListener("pointerup", reset);
+
   area.addEventListener("pointercancel", reset);
 }
 
 setupJoystick("throttle", "throttleStick", "throttle");
 setupJoystick("steer", "steerStick", "steer");
+
+// ========================================
+// BOTONES DE LUCES
+// ========================================
 
 document.querySelectorAll(".light").forEach(button => {
 
@@ -402,10 +486,19 @@ document.querySelectorAll(".light").forEach(button => {
   };
 });
 
-// Evitar zoom por doble toque
+// ========================================
+// EVITAR ZOOM
+// ========================================
+
 document.addEventListener("dblclick", e => {
   e.preventDefault();
 });
+
+</script>
+
+</body>
+</html>
+
 
 </script>
 
