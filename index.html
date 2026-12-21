@@ -254,7 +254,6 @@ document.getElementById("connect").onclick = async () => {
 
     statusText.textContent = "Conectado a " + device.name;
 
-    // Enviar datos periódicamente sin acumular escrituras.
     clearInterval(sendTimer);
 
     sendData();
@@ -282,7 +281,6 @@ async function sendData() {
 
   sending = true;
 
-  // Se toman los valores actuales justo al enviar.
   const data = new Uint8Array([
     steering,
     throttle,
@@ -292,8 +290,6 @@ async function sendData() {
 
   try {
 
-    // Preferimos escritura sin respuesta BLE.
-    // Si Bluefy no la admite, usamos la escritura normal.
     if (
       characteristic.properties.writeWithoutResponse &&
       characteristic.writeValueWithoutResponse
@@ -411,11 +407,12 @@ function setupJoystick(areaId, stickId, type) {
 
         throttle = 100;
 
-        const vertical = Math.max(0, dy / max);
-
-        brake = Math.round(
-          Math.min(1, vertical) * 255
+        const vertical = Math.max(
+          0,
+          Math.min(1, (dy / max + 0.5) / 1.5)
         );
+
+        brake = Math.round(vertical * 255);
 
       } else {
 
@@ -493,12 +490,6 @@ document.querySelectorAll(".light").forEach(button => {
 document.addEventListener("dblclick", e => {
   e.preventDefault();
 });
-
-</script>
-
-</body>
-</html>
-
 
 </script>
 
