@@ -141,13 +141,15 @@ document.getElementById("connect").onclick=async()=>{
   const server=await device.gatt.connect();
   const service=await server.getPrimaryService(SERVICE_UUID);
   characteristic=await service.getCharacteristic(CHARACTERISTIC_UUID);
-  connected=true;lcPulse=false;
+  connected=true;
+  lcPulse=false;
   statusText.textContent="Conectado a "+device.name;
   clearInterval(sendTimer);
   sendData();
   sendTimer=setInterval(sendData,80);
  }catch(e){
-  connected=false;characteristic=null;
+  connected=false;
+  characteristic=null;
   statusText.textContent="Error: "+e.message;
  }
 };
@@ -155,6 +157,7 @@ document.getElementById("connect").onclick=async()=>{
 async function sendData(){
  if(!connected||!characteristic||sending)return;
  sending=true;
+
  let outgoingFlags=flags;
 
  if(lcEnabled){
@@ -166,12 +169,14 @@ async function sendData(){
   lcPulse=false;
  }
 
+ /* Los cuatro controles se envían juntos */
  const data=new Uint8Array([steering,throttle,outgoingFlags,brake]);
 
  try{
   if(characteristic.properties.writeWithoutResponse&&characteristic.writeValueWithoutResponse)
    await characteristic.writeValueWithoutResponse(data);
-  else await characteristic.writeValue(data);
+  else
+   await characteristic.writeValue(data);
  }catch(e){
   statusText.textContent="Error enviando datos: "+e.message;
  }finally{
@@ -185,9 +190,16 @@ function disconnected(){
  connected=false;
  sending=false;
  characteristic=null;
- steering=90;throttle=100;brake=0;flags=0;
- lcEnabled=false;lcPulse=false;
+ steering=90;
+ throttle=100;
+ brake=0;
+ flags=0;
+ lcEnabled=false;
+ lcPulse=false;
  document.querySelectorAll(".light").forEach(b=>b.classList.remove("active"));
+ touchControls.clear();
+ controlTouches.clear();
+ touchOffsets.clear();
  resetSliders();
  statusText.textContent="Bluetooth desconectado";
 }
@@ -199,26 +211,38 @@ document.getElementById("disconnect").onclick=()=>{
  else disconnected();
 };
 
+/* GEOMETRÍA DE LOS CONTROLES */
+function getTrackMetrics(track,thumb){
+ const rect=track.getBoundingClientRect();
+ return {
+  rect,
+  originX:rect.left+track.clientLeft,
+  originY:rect.top+track.clientTop,
+  maxX:Math.max(0,track.clientWidth-thumb.offsetWidth),
+  maxY:Math.max(0,track.clientHeight-thumb.offsetHeight)
+ };
+}
+
 /* POSICIONES DE LOS MANDOS */
 function updateSteerThumb(){
  const track=document.getElementById("steerTrack");
  const thumb=document.getElementById("steerThumb");
- const max=track.clientWidth-thumb.offsetWidth;
- thumb.style.left=(steering/180)*max+"px";
+ const m=getTrackMetrics(track,thumb);
+ thumb.style.left=(m.maxX/2)+"px";
 }
 
 function updateThrottleThumb(){
  const track=document.getElementById("throttleTrack");
  const thumb=document.getElementById("throttleThumb");
- const max=track.clientHeight-thumb.offsetHeight;
- thumb.style.top=(1-throttle/200)*max+"px";
+ const m=getTrackMetrics(track,thumb);
+ thumb.style.top=(1-throttle/200)*m.maxY+"px";
 }
 
 function updateBrakeThumb(){
  const track=document.getElementById("brakeTrack");
  const thumb=document.getElementById("brakeThumb");
- const max=track.clientHeight-thumb.offsetHeight;
- thumb.style.top=(brake/255)*max+"px";
+ const m=getTrackMetrics(track,thumb);
+ thumb.style.top=(brake/255)*m.maxY+"px";
 }
 
 function resetSliders(){
@@ -230,128 +254,182 @@ function resetSliders(){
  updateBrakeThumb();
 }
 
-/* CONTROL TACTIL GLOBAL: IPHONE / BLUEFY */
-let activeTouchId=null;
-let activeTouchControl=null;
+/* MULTITOUCH INDEPENDIENTE */
+const touchControls=new Map();
+const controlTouches=new Map();
+const touchOffsets=new Map();
 
-function getControlFromTarget(target){
- if(!target||!target.closest)return null;
- const track=target.closest("#throttleTrack,#brakeTrack,#steerTrack");
- return track?track.id:null;
+function findControlAt(x,y,target){
+ let element=null;
+
+ if(target&&target.closest)
+  element=target.closest("#throttleTrack,#brakeTrack,#steerTrack");
+
+ if(!element)
+  element=document.elementFromPoint(x,y)?.closest("#throttleTrack,#brakeTrack,#steerTrack");
+
+ return element?element.id:null;
 }
 
-function updateVerticalFromTouch(touch,control){
- const area=document.getElementById(control);
- const thumb=document.getElementById(control==="throttleTrack"?"throttleThumb":"brakeThumb");
- const rect=area.getBoundingClientRect();
- const max=area.clientHeight-thumb.offsetHeight;
+function getThumb(control){
+ if(control==="steerTrack")return document.getElementById("steerThumb");
+ if(control==="throttleTrack")return document.getElementById("throttleThumb");
+ return document.getElementById("brakeThumb");
+}
 
- let pos=touch.clientY-rect.top-thumb.offsetHeight/2;
- pos=Math.max(0,Math.min(max,pos));
+/* Calcula el punto donde se ha agarrado el deslizador.
+   Evita que el mando salte al tocarlo por un lateral. */
+function calculateTouchOffset(touch,control){
+ const thumb=getThumb(control);
+ const thumbRect=thumb.getBoundingClientRect();
+
+ if(control==="steerTrack"){
+  const inside=touch.clientX>=thumbRect.left&&touch.clientX<=thumbRect.right;
+  return inside?touch.clientX-thumbRect.left:thumb.offsetWidth/2;
+ }
+
+ const inside=touch.clientY>=thumbRect.top&&touch.clientY<=thumbRect.bottom;
+ return inside?touch.clientY-thumbRect.top:thumb.offsetHeight/2;
+}
+
+function updateSteeringTouch(touch,offset){
+ const track=document.getElementById("steerTrack");
+ const thumb=document.getElementById("steerThumb");
+ const m=getTrackMetrics(track,thumb);
+
+ let pos=touch.clientX-m.originX-offset;
+ pos=Math.max(0,Math.min(m.maxX,pos));
+
+ thumb.style.left=pos+"px";
+ steering=m.maxX>0?Math.round((pos/m.maxX)*180):90;
+}
+
+function updateVerticalTouch(touch,control,offset){
+ const track=document.getElementById(control);
+ const thumb=getThumb(control);
+ const m=getTrackMetrics(track,thumb);
+
+ let pos=touch.clientY-m.originY-offset;
+ pos=Math.max(0,Math.min(m.maxY,pos));
 
  thumb.style.top=pos+"px";
 
- const ratio=max>0?pos/max:0;
+ const ratio=m.maxY>0?pos/m.maxY:0;
 
  if(control==="throttleTrack"){
+  /* Arriba = 200, centro = 100, abajo = 0 */
   throttle=Math.round((1-ratio)*200);
  }else{
+  /* Arriba = 0, abajo = 255 */
   brake=Math.round(ratio*255);
  }
 }
 
-function updateSteeringFromTouch(touch){
- const area=document.getElementById("steerTrack");
- const thumb=document.getElementById("steerThumb");
- const rect=area.getBoundingClientRect();
- const max=area.clientWidth-thumb.offsetWidth;
+function updateTouchControl(touch,control){
+ const offset=touchOffsets.get(touch.identifier)??0;
 
- let pos=touch.clientX-rect.left-thumb.offsetWidth/2;
- pos=Math.max(0,Math.min(max,pos));
-
- thumb.style.left=pos+"px";
- steering=Math.round(max>0?(pos/max)*180:90);
+ if(control==="steerTrack")
+  updateSteeringTouch(touch,offset);
+ else
+  updateVerticalTouch(touch,control,offset);
 }
 
-/* Captura el inicio del dedo desde todo el documento */
+/* Cada dedo se registra por separado */
 document.addEventListener("touchstart",e=>{
- const control=getControlFromTarget(e.target);
- if(!control||activeTouchId!==null)return;
-
- e.preventDefault();
-
- const touch=e.changedTouches[0];
- if(!touch)return;
-
- activeTouchId=touch.identifier;
- activeTouchControl=control;
-
- if(control==="steerTrack")updateSteeringFromTouch(touch);
- else updateVerticalFromTouch(touch,control);
-},{capture:true,passive:false});
-
-/* Sigue el dedo aunque salga de la barra */
-document.addEventListener("touchmove",e=>{
- if(activeTouchId===null||!activeTouchControl)return;
-
- e.preventDefault();
-
  for(let i=0;i<e.changedTouches.length;i++){
   const touch=e.changedTouches[i];
-  if(touch.identifier!==activeTouchId)continue;
 
-  if(activeTouchControl==="steerTrack")updateSteeringFromTouch(touch);
-  else updateVerticalFromTouch(touch,activeTouchControl);
+  const control=findControlAt(touch.clientX,touch.clientY,e.target);
+  if(!control)continue;
 
-  break;
- }
-},{capture:true,passive:false});
-
-/* Al soltar, devuelve el mando a su posición neutral */
-function finishTouch(e){
- if(activeTouchId===null)return;
-
- for(let i=0;i<e.changedTouches.length;i++){
-  if(e.changedTouches[i].identifier!==activeTouchId)continue;
+  /* Solo un dedo por cada barra, pero distintas barras funcionan juntas */
+  if(controlTouches.has(control))continue;
 
   e.preventDefault();
 
-  if(activeTouchControl==="steerTrack"){
+  const offset=calculateTouchOffset(touch,control);
+
+  touchControls.set(touch.identifier,control);
+  controlTouches.set(control,touch.identifier);
+  touchOffsets.set(touch.identifier,offset);
+
+  updateTouchControl(touch,control);
+ }
+},{capture:true,passive:false});
+
+/* Cada dedo mueve exclusivamente su propio control */
+document.addEventListener("touchmove",e=>{
+ let handled=false;
+
+ for(let i=0;i<e.changedTouches.length;i++){
+  const touch=e.changedTouches[i];
+  const control=touchControls.get(touch.identifier);
+
+  if(!control)continue;
+
+  handled=true;
+  updateTouchControl(touch,control);
+ }
+
+ if(handled)e.preventDefault();
+},{capture:true,passive:false});
+
+/* Soltar un dedo no modifica los otros controles */
+function finishTouch(e){
+ for(let i=0;i<e.changedTouches.length;i++){
+  const touch=e.changedTouches[i];
+  const control=touchControls.get(touch.identifier);
+
+  if(!control)continue;
+
+  if(control==="steerTrack"){
    steering=90;
    updateSteerThumb();
-  }else if(activeTouchControl==="throttleTrack"){
+  }else if(control==="throttleTrack"){
    throttle=100;
    updateThrottleThumb();
-  }else if(activeTouchControl==="brakeTrack"){
+  }else if(control==="brakeTrack"){
    brake=0;
    updateBrakeThumb();
   }
 
-  activeTouchId=null;
-  activeTouchControl=null;
-  break;
+  touchControls.delete(touch.identifier);
+  controlTouches.delete(control);
+  touchOffsets.delete(touch.identifier);
  }
 }
 
 document.addEventListener("touchend",finishTouch,{capture:true,passive:false});
 document.addEventListener("touchcancel",finishTouch,{capture:true,passive:false});
 
-/* CONTROL CON RATON PARA PC */
+/* CONTROL CON RATÓN PARA PC */
 let mouseControl=null;
+let mouseOffset=0;
 
 function updateMouse(e){
  if(!mouseControl)return;
 
- if(mouseControl==="steerTrack"){
-  updateSteeringFromTouch({clientX:e.clientX,clientY:e.clientY});
- }else{
-  updateVerticalFromTouch({clientX:e.clientX,clientY:e.clientY},mouseControl);
- }
+ const fakeTouch={
+  clientX:e.clientX,
+  clientY:e.clientY,
+  identifier:-1
+ };
+
+ if(mouseControl==="steerTrack")
+  updateSteeringTouch(fakeTouch,mouseOffset);
+ else
+  updateVerticalTouch(fakeTouch,mouseControl,mouseOffset);
 }
 
 document.querySelectorAll("#throttleTrack,#brakeTrack,#steerTrack").forEach(track=>{
  track.addEventListener("mousedown",e=>{
+  if(mouseControl)return;
+
   mouseControl=track.id;
+
+  const fakeTouch={clientX:e.clientX,clientY:e.clientY};
+  mouseOffset=calculateTouchOffset(fakeTouch,mouseControl);
+
   updateMouse(e);
  });
 });
@@ -373,6 +451,7 @@ window.addEventListener("mouseup",()=>{
  }
 
  mouseControl=null;
+ mouseOffset=0;
 });
 
 resetSliders();
@@ -397,6 +476,7 @@ document.querySelectorAll(".light").forEach(button=>{
  };
 });
 
+/* ORIENTACIÓN Y REDIMENSIONADO */
 let estabaEnVertical=false;
 
 function comprobarOrientacion(){
