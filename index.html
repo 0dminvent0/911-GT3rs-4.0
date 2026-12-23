@@ -36,13 +36,13 @@ body{
  display:flex;
  flex-direction:column;
  align-items:center;
- padding:12px
+ padding:8px
 }
 
 h1{
  letter-spacing:5px;
- font-size:clamp(25px,6vw,38px);
- margin:12px 0 16px;
+ font-size:clamp(21px,5vw,32px);
+ margin:5px 0;
  font-weight:900
 }
 
@@ -51,15 +51,15 @@ h1{
  color:white;
  border:0;
  border-radius:12px;
- padding:14px 28px;
- font-size:16px;
+ padding:9px 22px;
+ font-size:14px;
  font-weight:bold
 }
 
 #status{
- margin:12px;
+ margin:5px;
  color:#bbb;
- font-size:13px
+ font-size:11px
 }
 
 .controls{
@@ -69,117 +69,115 @@ h1{
  gap:12px;
  width:100%;
  flex:1;
- min-height:0
+ min-height:0;
+ padding:0 8px
 }
 
-.joybox{
- width:min(43vw,230px);
- flex-shrink:0
-}
-
-.label{
- margin:10px 0;
- font-weight:bold;
- font-size:22px;
- letter-spacing:2px
-}
-
-.joy{
- width:100%;
- aspect-ratio:1;
- border-radius:50%;
- background:#d3d7dd;
- border:3px solid #f0f2f5;
- position:relative;
- touch-action:none
-}
-
-.stick{
- width:35%;
- height:35%;
- border-radius:50%;
- background:#858d98;
- border:3px solid #f4f5f7;
- position:absolute;
- left:32.5%;
- top:32.5%;
- box-shadow:0 3px 12px #555;
- pointer-events:none
-}
+/* CONTROLES IZQUIERDOS */
 
 .accelerator-group{
  display:flex;
  align-items:center;
- justify-content:flex-start;
- gap:12px;
- flex-shrink:0
+ justify-content:center;
+ gap:13px;
+ flex-shrink:0;
+ height:100%
 }
 
-.accelerator-box{
- width:min(43vw,210px);
- flex-shrink:0
-}
-
-.brake-box{
- width:58px;
+.slider-box{
  display:flex;
  flex-direction:column;
  align-items:center;
- flex-shrink:0
+ justify-content:center;
+ gap:7px;
+ height:100%
 }
 
-.brake-box .label{
- font-size:14px;
- letter-spacing:1px
+.label{
+ font-weight:bold;
+ font-size:15px;
+ letter-spacing:2px
 }
 
-.brake-track{
- width:100%;
- height:190px;
- max-height:45vh;
- min-height:120px;
- background:#d3d7dd;
- border:3px solid #f0f2f5;
- border-radius:35px;
+/* BARRAS VERTICALES */
+
+.vertical-slider{
+ width:65px;
+ height:min(62vh,260px);
+ min-height:145px;
  position:relative;
+ border-radius:35px;
+ background:linear-gradient(90deg,#222b38,#d3d7dd 45%,#aab2bd 60%,#303b4b);
+ border:3px solid #f0f2f5;
+ box-shadow:inset 0 3px 12px #1118,0 3px 9px #0008;
  touch-action:none;
  overflow:hidden
 }
 
-.brake-stick{
+.vertical-slider::before{
+ content:"";
  position:absolute;
- width:70%;
- aspect-ratio:1;
- left:15%;
- top:0;
- border-radius:50%;
- background:#858d98;
+ left:50%;
+ top:10px;
+ bottom:10px;
+ width:3px;
+ transform:translateX(-50%);
+ background:#66717f;
+ border-radius:5px;
+ opacity:.7
+}
+
+.slider-thumb{
+ position:absolute;
+ left:50%;
+ transform:translateX(-50%);
+ width:53px;
+ height:49px;
+ border-radius:17px;
+ background:linear-gradient(145deg,#aeb7c3,#697585);
  border:3px solid #f4f5f7;
- box-shadow:0 3px 12px #555;
+ box-shadow:0 4px 10px #111a,inset 0 2px 4px #ffffff70;
+ z-index:2;
  pointer-events:none
 }
 
-.brake-track::after{
- content:"F";
+.slider-thumb::after{
+ content:"";
  position:absolute;
- bottom:8px;
- left:0;
- right:0;
- color:#424a55;
- font-size:13px;
- font-weight:bold;
- pointer-events:none
+ left:12px;
+ right:12px;
+ top:50%;
+ height:4px;
+ transform:translateY(-50%);
+ border-radius:5px;
+ background:#424c59;
+ box-shadow:0 2px 2px #ffffff50
 }
+
+#throttleThumb{
+ top:50%
+}
+
+#brakeThumb{
+ top:0
+}
+
+.brake-box .label{
+ font-size:12px;
+ letter-spacing:1px
+}
+
+/* BOTONES CENTRALES */
 
 .middle-buttons{
  display:grid;
- grid-template-columns:repeat(4, minmax(0,1fr));
+ grid-template-columns:repeat(4,minmax(0,1fr));
  gap:9px;
  align-items:center;
  justify-items:center;
  flex:1;
  min-width:0;
- max-width:330px;
+ max-width:320px;
  padding:5px
 }
 
@@ -247,13 +245,101 @@ button.light.launch.active{
  box-shadow:0 0 18px #ff2020a0
 }
 
+/* DIRECCIÓN HORIZONTAL */
+
+.steer-box{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ flex:1;
+ min-width:160px;
+ max-width:390px
+}
+
+.steer-track{
+ width:100%;
+ height:76px;
+ position:relative;
+ border-radius:40px;
+ background:linear-gradient(180deg,#222b38,#d3d7dd 45%,#aab2bd 60%,#303b4b);
+ border:3px solid #f0f2f5;
+ box-shadow:inset 0 3px 12px #1118,0 3px 9px #0008;
+ touch-action:none;
+ overflow:hidden
+}
+
+.steer-track::before{
+ content:"";
+ position:absolute;
+ top:50%;
+ left:12px;
+ right:12px;
+ height:3px;
+ transform:translateY(-50%);
+ background:#66717f;
+ border-radius:5px;
+ opacity:.7
+}
+
+.steer-track::after{
+ content:"";
+ position:absolute;
+ top:50%;
+ left:50%;
+ height:70%;
+ width:2px;
+ transform:translate(-50%,-50%);
+ background:#596473;
+ opacity:.65
+}
+
+.steer-thumb{
+ position:absolute;
+ top:50%;
+ left:0;
+ transform:translateY(-50%);
+ width:65px;
+ height:57px;
+ border-radius:20px;
+ background:linear-gradient(145deg,#aeb7c3,#697585);
+ border:3px solid #f4f5f7;
+ box-shadow:0 4px 10px #111a,inset 0 2px 4px #ffffff70;
+ z-index:2;
+ pointer-events:none
+}
+
+.steer-thumb::after{
+ content:"";
+ position:absolute;
+ top:12px;
+ bottom:12px;
+ left:50%;
+ width:4px;
+ transform:translateX(-50%);
+ border-radius:5px;
+ background:#424c59;
+ box-shadow:0 2px 2px #ffffff50
+}
+
+.steer-labels{
+ display:flex;
+ justify-content:space-between;
+ width:100%;
+ color:#aeb8c7;
+ font-size:12px;
+ font-weight:bold;
+ letter-spacing:1px
+}
+
 #disconnect{
  background:#a83232;
  color:white;
  border:0;
  border-radius:10px;
- padding:10px 22px;
- margin:4px;
+ padding:8px 20px;
+ margin:3px;
  font-weight:bold;
  flex-shrink:0
 }
@@ -311,16 +397,16 @@ button.light.launch.active{
  }
 
  h1{
-  font-size:21px;
+  font-size:19px;
   letter-spacing:3px;
-  margin:1px 0 3px;
+  margin:1px 0 2px;
   line-height:1.1;
   flex-shrink:0
  }
 
  #connect{
-  padding:6px 16px;
-  font-size:12px;
+  padding:5px 15px;
+  font-size:11px;
   flex-shrink:0
  }
 
@@ -334,90 +420,100 @@ button.light.launch.active{
   flex:1 1 auto;
   width:100%;
   height:auto;
-  max-height:none;
   min-height:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:7px;
   margin:0;
-  padding:0 5px
+  padding:0 7px
  }
 
  .accelerator-group{
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:8px;
-  flex-shrink:0
+  gap:9px;
+  height:100%
  }
 
- .accelerator-box{
-  width:min(38vh,165px);
-  flex-shrink:0
- }
-
- .brake-box{
-  width:45px;
-  flex-shrink:0
- }
-
- .brake-box .label{
-  font-size:10px;
-  margin:2px 0 5px
- }
-
- .brake-track{
-  width:45px;
-  height:min(34vh,135px);
-  min-height:90px;
-  max-height:135px
- }
-
- .brake-stick{
-  width:70%;
-  left:15%
- }
-
- .joybox{
-  width:min(38vh,165px);
-  flex-shrink:0
+ .slider-box{
+  gap:4px
  }
 
  .label{
-  font-size:15px;
-  margin:2px 0 5px
+  font-size:12px;
+  margin:0
+ }
+
+ .vertical-slider{
+  width:53px;
+  height:min(64vh,230px);
+  min-height:110px
+ }
+
+ .slider-thumb{
+  width:44px;
+  height:43px;
+  border-radius:14px
+ }
+
+ .slider-thumb::after{
+  left:10px;
+  right:10px
+ }
+
+ .brake-box .label{
+  font-size:10px
  }
 
  .middle-buttons{
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:clamp(4px,1.3vh,9px);
+  gap:clamp(4px,1.3vh,8px);
   padding:3px;
-  max-width:300px;
+  max-width:285px;
   flex:1 1 auto
  }
 
  button.light{
-  width:clamp(38px,9.5vh,48px);
-  height:clamp(38px,9.5vh,48px)
+  width:clamp(36px,9vh,47px);
+  height:clamp(36px,9vh,47px)
  }
 
  button.light svg{
-  width:21px;
-  height:21px
+  width:20px;
+  height:20px
  }
 
  button.light.launch{
-  font-size:13px
+  font-size:12px
+ }
+
+ .steer-box{
+  flex:1 1 220px;
+  min-width:145px;
+  max-width:330px;
+  gap:7px
+ }
+
+ .steer-track{
+  height:65px
+ }
+
+ .steer-thumb{
+  width:55px;
+  height:49px;
+  border-radius:16px
+ }
+
+ .steer-labels{
+  font-size:10px
  }
 
  #disconnect{
   display:block;
   flex:0 0 auto;
-  padding:5px 18px;
-  margin:3px 0;
-  font-size:11px;
-  min-height:27px
+  padding:5px 15px;
+  margin:2px 0;
+  font-size:10px;
+  min-height:25px
  }
 }
 </style>
@@ -443,23 +539,27 @@ button.light.launch.active{
 
 <div class="controls">
 
+ <!-- ACELERADOR Y FRENO -->
+
  <div class="accelerator-group">
 
-  <div class="accelerator-box">
-   <div class="label">A</div>
-   <div class="joy" id="throttle">
-    <div class="stick" id="throttleStick"></div>
+  <div class="slider-box">
+   <div class="label">ACELERADOR</div>
+   <div class="vertical-slider" id="throttleTrack">
+    <div class="slider-thumb" id="throttleThumb"></div>
    </div>
   </div>
 
-  <div class="brake-box">
+  <div class="slider-box brake-box">
    <div class="label">FRENO</div>
-   <div class="brake-track" id="brakeTrack">
-    <div class="brake-stick" id="brakeStick"></div>
+   <div class="vertical-slider" id="brakeTrack">
+    <div class="slider-thumb" id="brakeThumb"></div>
    </div>
   </div>
 
  </div>
+
+ <!-- BOTONES -->
 
  <div class="middle-buttons">
 
@@ -510,10 +610,19 @@ button.light.launch.active{
 
  </div>
 
- <div class="joybox">
-  <div class="label">D</div>
-  <div class="joy" id="steer">
-   <div class="stick" id="steerStick"></div>
+ <!-- DIRECCIÓN -->
+
+ <div class="steer-box">
+  <div class="label">DIRECCIÓN</div>
+
+  <div class="steer-track" id="steerTrack">
+   <div class="steer-thumb" id="steerThumb"></div>
+  </div>
+
+  <div class="steer-labels">
+   <span>IZQUIERDA</span>
+   <span>CENTRO</span>
+   <span>DERECHA</span>
   </div>
  </div>
 
@@ -526,17 +635,22 @@ const SERVICE_UUID="12345678-1234-1234-1234-1234567890ab";
 const CHARACTERISTIC_UUID="12345678-1234-1234-1234-1234567890ac";
 
 let device, characteristic;
-let steering=90, throttle=100, brake=0, flags=0;
+
+let steering=90;
+let throttle=100;
+let brake=0;
+let flags=0;
 
 let sendTimer=null;
 let sending=false;
 let connected=false;
 
-/* NUEVO: CONTROL DE ALTERNANCIA DEL LAUNCH CONTROL */
 let lcEnabled=false;
 let lcPulse=false;
 
 const statusText=document.getElementById("status");
+
+/* CONEXIÓN BLUETOOTH */
 
 document.getElementById("connect").onclick=async()=>{
  try{
@@ -572,12 +686,13 @@ document.getElementById("connect").onclick=async()=>{
  }
 };
 
+/* ENVÍO DE DATOS */
+
 async function sendData(){
  if(!connected||!characteristic||sending)return;
 
  sending=true;
 
- /* GENERAR LA ALTERNANCIA DEL BIT LC */
  let outgoingFlags=flags;
 
  if(lcEnabled){
@@ -613,6 +728,8 @@ async function sendData(){
  }
 }
 
+/* DESCONEXIÓN */
+
 function disconnected(){
  clearInterval(sendTimer);
  sendTimer=null;
@@ -629,9 +746,11 @@ function disconnected(){
  lcEnabled=false;
  lcPulse=false;
 
- document.querySelectorAll(".light").forEach(button=>button.classList.remove("active"));
+ document.querySelectorAll(".light").forEach(button=>{
+  button.classList.remove("active");
+ });
 
- resetSticks();
+ resetSliders();
 
  statusText.textContent="Bluetooth desconectado";
 }
@@ -647,19 +766,53 @@ document.getElementById("disconnect").onclick=()=>{
  }
 };
 
-function resetSticks(){
- document.getElementById("steerStick").style.left="32.5%";
- document.getElementById("steerStick").style.top="32.5%";
+/* ACTUALIZACIÓN VISUAL DE LAS PALANCAS */
 
- document.getElementById("throttleStick").style.left="32.5%";
- document.getElementById("throttleStick").style.top="32.5%";
+function updateSteerThumb(){
+ const track=document.getElementById("steerTrack");
+ const thumb=document.getElementById("steerThumb");
 
- document.getElementById("brakeStick").style.top="0px";
+ const max=track.clientWidth-thumb.offsetWidth;
+ const position=(steering/180)*max;
+
+ thumb.style.left=position+"px";
 }
 
+function updateThrottleThumb(){
+ const track=document.getElementById("throttleTrack");
+ const thumb=document.getElementById("throttleThumb");
+
+ const max=track.clientHeight-thumb.offsetHeight;
+ const position=(1-throttle/200)*max;
+
+ thumb.style.top=position+"px";
+}
+
+function updateBrakeThumb(){
+ const track=document.getElementById("brakeTrack");
+ const thumb=document.getElementById("brakeThumb");
+
+ const max=track.clientHeight-thumb.offsetHeight;
+ const position=(brake/255)*max;
+
+ thumb.style.top=position+"px";
+}
+
+function resetSliders(){
+ steering=90;
+ throttle=100;
+ brake=0;
+
+ updateSteerThumb();
+ updateThrottleThumb();
+ updateBrakeThumb();
+}
+
+/* DIRECCIÓN HORIZONTAL */
+
 function setupSteering(){
- const area=document.getElementById("steer");
- const stick=document.getElementById("steerStick");
+ const area=document.getElementById("steerTrack");
+ const thumb=document.getElementById("steerThumb");
 
  let activePointer=null;
 
@@ -667,48 +820,52 @@ function setupSteering(){
   if(e.pointerId!==activePointer)return;
 
   const rect=area.getBoundingClientRect();
-  const cx=rect.left+rect.width/2;
-  const max=rect.width*.32;
+  const max=area.clientWidth-thumb.offsetWidth;
 
-  let dx=e.clientX-cx;
-  dx=Math.max(-max,Math.min(max,dx));
+  let position=e.clientX-rect.left-thumb.offsetWidth/2;
 
-  stick.style.left=(32.5+dx/rect.width*100)+"%";
-  stick.style.top="32.5%";
+  position=Math.max(0,Math.min(max,position));
 
-  steering=Math.max(0,Math.min(180,Math.round(90+dx/max*90)));
+  thumb.style.left=position+"px";
+
+  steering=Math.round((position/max)*180);
  }
 
  function reset(e){
   if(e.pointerId!==activePointer)return;
 
   activePointer=null;
-  stick.style.left="32.5%";
-  stick.style.top="32.5%";
   steering=90;
+  updateSteerThumb();
  }
 
  area.addEventListener("pointerdown",e=>{
   if(activePointer!==null)return;
+
   activePointer=e.pointerId;
   area.setPointerCapture(e.pointerId);
+
   move(e);
  });
 
  area.addEventListener("pointermove",move);
  area.addEventListener("pointerup",reset);
  area.addEventListener("pointercancel",reset);
+
  area.addEventListener("lostpointercapture",e=>{
   if(e.pointerId===activePointer){
    activePointer=null;
    steering=90;
+   updateSteerThumb();
   }
  });
 }
 
+/* ACELERADOR VERTICAL */
+
 function setupThrottle(){
- const area=document.getElementById("throttle");
- const stick=document.getElementById("throttleStick");
+ const area=document.getElementById("throttleTrack");
+ const thumb=document.getElementById("throttleThumb");
 
  let activePointer=null;
 
@@ -716,48 +873,54 @@ function setupThrottle(){
   if(e.pointerId!==activePointer)return;
 
   const rect=area.getBoundingClientRect();
-  const cy=rect.top+rect.height/2;
-  const max=rect.height*.32;
+  const max=area.clientHeight-thumb.offsetHeight;
 
-  let dy=e.clientY-cy;
-  dy=Math.max(-max,Math.min(max,dy));
+  let position=e.clientY-rect.top-thumb.offsetHeight/2;
 
-  stick.style.top=(32.5+dy/rect.height*100)+"%";
-  stick.style.left="32.5%";
+  position=Math.max(0,Math.min(max,position));
 
-  throttle=Math.max(0,Math.min(200,Math.round(100-dy/max*100)));
+  thumb.style.top=position+"px";
+
+  throttle=Math.max(0,Math.min(200,
+   Math.round((1-position/max)*200)
+  ));
  }
 
  function reset(e){
   if(e.pointerId!==activePointer)return;
 
   activePointer=null;
-  stick.style.top="32.5%";
-  stick.style.left="32.5%";
   throttle=100;
+  updateThrottleThumb();
  }
 
  area.addEventListener("pointerdown",e=>{
   if(activePointer!==null)return;
+
   activePointer=e.pointerId;
   area.setPointerCapture(e.pointerId);
+
   move(e);
  });
 
  area.addEventListener("pointermove",move);
  area.addEventListener("pointerup",reset);
  area.addEventListener("pointercancel",reset);
+
  area.addEventListener("lostpointercapture",e=>{
   if(e.pointerId===activePointer){
    activePointer=null;
    throttle=100;
+   updateThrottleThumb();
   }
  });
 }
 
+/* FRENO VERTICAL */
+
 function setupBrake(){
  const area=document.getElementById("brakeTrack");
- const stick=document.getElementById("brakeStick");
+ const thumb=document.getElementById("brakeThumb");
 
  let activePointer=null;
 
@@ -765,65 +928,59 @@ function setupBrake(){
   if(e.pointerId!==activePointer)return;
 
   const rect=area.getBoundingClientRect();
-  const stickHeight=stick.offsetHeight;
-  const max=rect.height-stickHeight;
+  const max=area.clientHeight-thumb.offsetHeight;
 
-  if(max<=0)return;
+  let position=e.clientY-rect.top-thumb.offsetHeight/2;
 
-  let y=e.clientY-rect.top-stickHeight/2;
+  position=Math.max(0,Math.min(max,position));
 
-  y=Math.max(stickHeight/2,Math.min(rect.height-stickHeight/2,y));
+  thumb.style.top=position+"px";
 
-  const position=y-stickHeight/2;
-
-  stick.style.top=position+"px";
-
-  brake=Math.max(0,Math.min(255,Math.round(position/max*255)));
+  brake=Math.max(0,Math.min(255,
+   Math.round((position/max)*255)
+  ));
  }
 
  function reset(e){
   if(e.pointerId!==activePointer)return;
 
   activePointer=null;
-  stick.style.top="0px";
   brake=0;
+  updateBrakeThumb();
  }
 
  area.addEventListener("pointerdown",e=>{
-  if(e.target!==area&&e.target!==stick)return;
   if(activePointer!==null)return;
 
   activePointer=e.pointerId;
-
-  e.preventDefault();
-  e.stopPropagation();
-
   area.setPointerCapture(e.pointerId);
+
   move(e);
  });
 
- area.addEventListener("pointermove",e=>{
-  if(e.pointerId!==activePointer)return;
-  move(e);
- });
-
+ area.addEventListener("pointermove",move);
  area.addEventListener("pointerup",reset);
  area.addEventListener("pointercancel",reset);
 
  area.addEventListener("lostpointercapture",e=>{
   if(e.pointerId===activePointer){
    activePointer=null;
-   stick.style.top="0px";
    brake=0;
+   updateBrakeThumb();
   }
  });
 }
+
+/* INICIALIZAR CONTROLES */
 
 setupSteering();
 setupThrottle();
 setupBrake();
 
-/* BOTONES */
+resetSliders();
+
+/* BOTONES Y LAUNCH CONTROL */
+
 document.querySelectorAll(".light").forEach(button=>{
  button.onclick=()=>{
   const bit=Number(button.dataset.bit);
@@ -850,6 +1007,8 @@ document.querySelectorAll(".light").forEach(button=>{
  };
 });
 
+/* CAMBIO DE ORIENTACIÓN */
+
 let estabaEnVertical=false;
 
 function comprobarOrientacion(){
@@ -857,28 +1016,23 @@ function comprobarOrientacion(){
 
  if(vertical){
   estabaEnVertical=true;
-
-  steering=90;
-  throttle=100;
-  brake=0;
-
-  resetSticks();
+  resetSliders();
   sendData();
 
  }else if(estabaEnVertical){
   estabaEnVertical=false;
-
-  steering=90;
-  throttle=100;
-  brake=0;
-
-  resetSticks();
+  resetSliders();
   sendData();
  }
 }
 
 window.addEventListener("orientationchange",comprobarOrientacion);
-window.addEventListener("resize",comprobarOrientacion);
+window.addEventListener("resize",()=>{
+ comprobarOrientacion();
+ updateSteerThumb();
+ updateThrottleThumb();
+ updateBrakeThumb();
+});
 
 comprobarOrientacion();
 </script>
