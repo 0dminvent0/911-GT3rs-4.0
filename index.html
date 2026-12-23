@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <title>911 GT3RS</title>
+
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#10141c}
@@ -46,6 +47,7 @@ button.light.launch.active{color:white;background:radial-gradient(circle at 35% 
 #rotateNotice svg{width:85px;height:85px;animation:rotatePhone 1.8s infinite ease-in-out}
 @keyframes rotatePhone{0%,100%{transform:rotate(0deg)}50%{transform:rotate(90deg)}}
 @media (orientation:portrait){body>:not(#rotateNotice){visibility:hidden!important}#rotateNotice{display:flex}}
+
 @media (orientation:landscape) and (max-height:650px){
  html,body{width:100%;height:100%;height:100dvh;min-height:100dvh;margin:0;padding:0;background:#10141c}
  body{padding:0;justify-content:flex-start;gap:0}
@@ -53,13 +55,17 @@ button.light.launch.active{color:white;background:radial-gradient(circle at 35% 
  #connect{padding:5px 15px;font-size:11px;flex-shrink:0}
  #status{margin:2px;font-size:10px;flex-shrink:0}
  .controls{flex:1 1 auto;width:100%;height:auto;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0;padding:0 7px}
- .accelerator-group{gap:9px;height:100%}.slider-box{gap:4px}.label{font-size:12px;margin:0}
- .vertical-slider{width:53px;height:min(64vh,230px);min-height:110px}
- .slider-thumb{width:44px;height:43px;border-radius:14px}.slider-thumb::after{left:10px;right:10px}
+ .accelerator-group{gap:9px;height:100%}
+ .slider-box{gap:4px}
+ .label{font-size:12px;margin:0}
+ .vertical-slider{width:53px;height:min(68vh,250px);min-height:110px}
+ .slider-thumb{width:44px;height:43px;border-radius:14px}
+ .slider-thumb::after{left:10px;right:10px}
  .brake-box .label{font-size:10px}
  .middle-buttons{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.3vh,8px);padding:3px;max-width:285px;flex:1 1 auto}
  button.light{width:clamp(36px,9vh,47px);height:clamp(36px,9vh,47px)}
- button.light svg{width:20px;height:20px}button.light.launch{font-size:12px}
+ button.light svg{width:20px;height:20px}
+ button.light.launch{font-size:12px}
  .steer-box{flex:1 1 220px;min-width:145px;max-width:330px;gap:7px}
  .steer-track{height:72px}
  .steer-thumb{width:44px;height:49px;border-radius:15px}
@@ -68,10 +74,12 @@ button.light.launch.active{color:white;background:radial-gradient(circle at 35% 
 }
 </style>
 </head>
+
 <body>
 <div id="rotateNotice">
  <svg viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="5"><rect x="29" y="12" width="42" height="76" rx="8"/><path d="M43 20h14M46 79h8"/></svg>
- <h2>911 GT3RS</h2><p>GIRA EL IPHONE EN HORIZONTAL</p>
+ <h2>911 GT3RS</h2>
+ <p>GIRA EL IPHONE EN HORIZONTAL</p>
  <p style="color:#888;font-size:13px">Esta aplicación solo funciona en horizontal</p>
 </div>
 
@@ -107,6 +115,7 @@ button.light.launch.active{color:white;background:radial-gradient(circle at 35% 
   <div class="steer-labels"><span>IZQUIERDA</span><span>CENTRO</span><span>DERECHA</span></div>
  </div>
 </div>
+
 <button id="disconnect">DESCONECTAR</button>
 
 <script>
@@ -117,6 +126,7 @@ let device,characteristic;
 let steering=90,throttle=100,brake=0,flags=0;
 let sendTimer=null,sending=false,connected=false;
 let lcEnabled=false,lcPulse=false;
+
 const statusText=document.getElementById("status");
 
 /* BLUETOOTH */
@@ -133,7 +143,9 @@ document.getElementById("connect").onclick=async()=>{
   characteristic=await service.getCharacteristic(CHARACTERISTIC_UUID);
   connected=true;lcPulse=false;
   statusText.textContent="Conectado a "+device.name;
-  clearInterval(sendTimer);sendData();sendTimer=setInterval(sendData,80);
+  clearInterval(sendTimer);
+  sendData();
+  sendTimer=setInterval(sendData,80);
  }catch(e){
   connected=false;characteristic=null;
   statusText.textContent="Error: "+e.message;
@@ -144,25 +156,35 @@ async function sendData(){
  if(!connected||!characteristic||sending)return;
  sending=true;
  let outgoingFlags=flags;
+
  if(lcEnabled){
   lcPulse=!lcPulse;
   if(lcPulse)outgoingFlags|=128;
   else outgoingFlags&=127;
  }else{
-  outgoingFlags&=127;lcPulse=false;
+  outgoingFlags&=127;
+  lcPulse=false;
  }
+
  const data=new Uint8Array([steering,throttle,outgoingFlags,brake]);
+
  try{
   if(characteristic.properties.writeWithoutResponse&&characteristic.writeValueWithoutResponse)
    await characteristic.writeValueWithoutResponse(data);
   else await characteristic.writeValue(data);
- }catch(e){statusText.textContent="Error enviando datos: "+e.message}
- finally{sending=false}
+ }catch(e){
+  statusText.textContent="Error enviando datos: "+e.message;
+ }finally{
+  sending=false;
+ }
 }
 
 function disconnected(){
- clearInterval(sendTimer);sendTimer=null;
- connected=false;sending=false;characteristic=null;
+ clearInterval(sendTimer);
+ sendTimer=null;
+ connected=false;
+ sending=false;
+ characteristic=null;
  steering=90;throttle=100;brake=0;flags=0;
  lcEnabled=false;lcPulse=false;
  document.querySelectorAll(".light").forEach(b=>b.classList.remove("active"));
@@ -171,172 +193,204 @@ function disconnected(){
 }
 
 document.getElementById("disconnect").onclick=()=>{
- clearInterval(sendTimer);sendTimer=null;
+ clearInterval(sendTimer);
+ sendTimer=null;
  if(device&&device.gatt.connected)device.gatt.disconnect();
  else disconnected();
 };
 
 /* POSICIONES DE LOS MANDOS */
 function updateSteerThumb(){
- const track=document.getElementById("steerTrack"),thumb=document.getElementById("steerThumb");
+ const track=document.getElementById("steerTrack");
+ const thumb=document.getElementById("steerThumb");
  const max=track.clientWidth-thumb.offsetWidth;
  thumb.style.left=(steering/180)*max+"px";
 }
+
 function updateThrottleThumb(){
- const track=document.getElementById("throttleTrack"),thumb=document.getElementById("throttleThumb");
+ const track=document.getElementById("throttleTrack");
+ const thumb=document.getElementById("throttleThumb");
  const max=track.clientHeight-thumb.offsetHeight;
  thumb.style.top=(1-throttle/200)*max+"px";
 }
+
 function updateBrakeThumb(){
- const track=document.getElementById("brakeTrack"),thumb=document.getElementById("brakeThumb");
+ const track=document.getElementById("brakeTrack");
+ const thumb=document.getElementById("brakeThumb");
  const max=track.clientHeight-thumb.offsetHeight;
  thumb.style.top=(brake/255)*max+"px";
 }
+
 function resetSliders(){
- steering=90;throttle=100;brake=0;
- updateSteerThumb();updateThrottleThumb();updateBrakeThumb();
+ steering=90;
+ throttle=100;
+ brake=0;
+ updateSteerThumb();
+ updateThrottleThumb();
+ updateBrakeThumb();
 }
 
-/* CONTROLES TÁCTILES PARA IPHONE */
-function bindVerticalTouch(trackId,thumbId,setValue,neutral,range,invert){
- const area=document.getElementById(trackId);
- const thumb=document.getElementById(thumbId);
- let activeTouch=null;
+/* CONTROL TACTIL GLOBAL: IPHONE / BLUEFY */
+let activeTouchId=null;
+let activeTouchControl=null;
 
- function move(touch){
-  const rect=area.getBoundingClientRect();
-  const max=area.clientHeight-thumb.offsetHeight;
-  let pos=touch.clientY-rect.top-thumb.offsetHeight/2;
-  pos=Math.max(0,Math.min(max,pos));
-  thumb.style.top=pos+"px";
-  let ratio=max>0?pos/max:0;
-  let value=invert?(1-ratio)*range:ratio*range;
-  setValue(Math.round(value));
- }
-
- area.addEventListener("touchstart",e=>{
-  e.preventDefault();
-  if(activeTouch!==null)return;
-  const t=e.changedTouches[0];
-  activeTouch=t.identifier;
-  move(t);
- },{passive:false});
-
- area.addEventListener("touchmove",e=>{
-  e.preventDefault();
-  if(activeTouch===null)return;
-  for(let i=0;i<e.changedTouches.length;i++){
-   const t=e.changedTouches[i];
-   if(t.identifier===activeTouch){move(t);break}
-  }
- },{passive:false});
-
- function end(e){
-  e.preventDefault();
-  if(activeTouch===null)return;
-  for(let i=0;i<e.changedTouches.length;i++){
-   if(e.changedTouches[i].identifier===activeTouch){
-    activeTouch=null;setValue(neutral);
-    if(trackId==="throttleTrack")updateThrottleThumb();
-    else updateBrakeThumb();
-    break;
-   }
-  }
- }
- area.addEventListener("touchend",end,{passive:false});
- area.addEventListener("touchcancel",end,{passive:false});
+function getControlFromTarget(target){
+ if(!target||!target.closest)return null;
+ const track=target.closest("#throttleTrack,#brakeTrack,#steerTrack");
+ return track?track.id:null;
 }
 
-function bindSteeringTouch(){
+function updateVerticalFromTouch(touch,control){
+ const area=document.getElementById(control);
+ const thumb=document.getElementById(control==="throttleTrack"?"throttleThumb":"brakeThumb");
+ const rect=area.getBoundingClientRect();
+ const max=area.clientHeight-thumb.offsetHeight;
+
+ let pos=touch.clientY-rect.top-thumb.offsetHeight/2;
+ pos=Math.max(0,Math.min(max,pos));
+
+ thumb.style.top=pos+"px";
+
+ const ratio=max>0?pos/max:0;
+
+ if(control==="throttleTrack"){
+  throttle=Math.round((1-ratio)*200);
+ }else{
+  brake=Math.round(ratio*255);
+ }
+}
+
+function updateSteeringFromTouch(touch){
  const area=document.getElementById("steerTrack");
  const thumb=document.getElementById("steerThumb");
- let activeTouch=null;
+ const rect=area.getBoundingClientRect();
+ const max=area.clientWidth-thumb.offsetWidth;
 
- function move(touch){
-  const rect=area.getBoundingClientRect();
-  const max=area.clientWidth-thumb.offsetWidth;
-  let pos=touch.clientX-rect.left-thumb.offsetWidth/2;
-  pos=Math.max(0,Math.min(max,pos));
-  thumb.style.left=pos+"px";
-  steering=Math.round(max>0?(pos/max)*180:90);
+ let pos=touch.clientX-rect.left-thumb.offsetWidth/2;
+ pos=Math.max(0,Math.min(max,pos));
+
+ thumb.style.left=pos+"px";
+ steering=Math.round(max>0?(pos/max)*180:90);
+}
+
+/* Captura el inicio del dedo desde todo el documento */
+document.addEventListener("touchstart",e=>{
+ const control=getControlFromTarget(e.target);
+ if(!control||activeTouchId!==null)return;
+
+ e.preventDefault();
+
+ const touch=e.changedTouches[0];
+ if(!touch)return;
+
+ activeTouchId=touch.identifier;
+ activeTouchControl=control;
+
+ if(control==="steerTrack")updateSteeringFromTouch(touch);
+ else updateVerticalFromTouch(touch,control);
+},{capture:true,passive:false});
+
+/* Sigue el dedo aunque salga de la barra */
+document.addEventListener("touchmove",e=>{
+ if(activeTouchId===null||!activeTouchControl)return;
+
+ e.preventDefault();
+
+ for(let i=0;i<e.changedTouches.length;i++){
+  const touch=e.changedTouches[i];
+  if(touch.identifier!==activeTouchId)continue;
+
+  if(activeTouchControl==="steerTrack")updateSteeringFromTouch(touch);
+  else updateVerticalFromTouch(touch,activeTouchControl);
+
+  break;
  }
+},{capture:true,passive:false});
 
- area.addEventListener("touchstart",e=>{
-  e.preventDefault();
-  if(activeTouch!==null)return;
-  const t=e.changedTouches[0];
-  activeTouch=t.identifier;move(t);
- },{passive:false});
+/* Al soltar, devuelve el mando a su posición neutral */
+function finishTouch(e){
+ if(activeTouchId===null)return;
 
- area.addEventListener("touchmove",e=>{
+ for(let i=0;i<e.changedTouches.length;i++){
+  if(e.changedTouches[i].identifier!==activeTouchId)continue;
+
   e.preventDefault();
-  if(activeTouch===null)return;
-  for(let i=0;i<e.changedTouches.length;i++){
-   const t=e.changedTouches[i];
-   if(t.identifier===activeTouch){move(t);break}
+
+  if(activeTouchControl==="steerTrack"){
+   steering=90;
+   updateSteerThumb();
+  }else if(activeTouchControl==="throttleTrack"){
+   throttle=100;
+   updateThrottleThumb();
+  }else if(activeTouchControl==="brakeTrack"){
+   brake=0;
+   updateBrakeThumb();
   }
- },{passive:false});
 
- function end(e){
-  e.preventDefault();
-  if(activeTouch===null)return;
-  for(let i=0;i<e.changedTouches.length;i++){
-   if(e.changedTouches[i].identifier===activeTouch){
-    activeTouch=null;steering=90;updateSteerThumb();break;
-   }
-  }
+  activeTouchId=null;
+  activeTouchControl=null;
+  break;
  }
- area.addEventListener("touchend",end,{passive:false});
- area.addEventListener("touchcancel",end,{passive:false});
 }
 
-/* COMPATIBILIDAD CON RATÓN / PC */
-function bindMouseVertical(trackId,thumbId,setValue,neutral,range,invert){
- const area=document.getElementById(trackId),thumb=document.getElementById(thumbId);
- let active=false;
- function move(e){
-  if(!active)return;
-  const rect=area.getBoundingClientRect(),max=area.clientHeight-thumb.offsetHeight;
-  let pos=Math.max(0,Math.min(max,e.clientY-rect.top-thumb.offsetHeight/2));
-  thumb.style.top=pos+"px";
-  setValue(Math.round((invert?1-pos/max:pos/max)*range));
+document.addEventListener("touchend",finishTouch,{capture:true,passive:false});
+document.addEventListener("touchcancel",finishTouch,{capture:true,passive:false});
+
+/* CONTROL CON RATON PARA PC */
+let mouseControl=null;
+
+function updateMouse(e){
+ if(!mouseControl)return;
+
+ if(mouseControl==="steerTrack"){
+  updateSteeringFromTouch({clientX:e.clientX,clientY:e.clientY});
+ }else{
+  updateVerticalFromTouch({clientX:e.clientX,clientY:e.clientY},mouseControl);
  }
- area.addEventListener("mousedown",e=>{active=true;move(e)});
- window.addEventListener("mousemove",move);
- window.addEventListener("mouseup",()=>{if(active){active=false;setValue(neutral);if(trackId==="throttleTrack")updateThrottleThumb();else updateBrakeThumb()}});
-}
-function bindMouseSteering(){
- const area=document.getElementById("steerTrack"),thumb=document.getElementById("steerThumb");
- let active=false;
- function move(e){
-  if(!active)return;
-  const rect=area.getBoundingClientRect(),max=area.clientWidth-thumb.offsetWidth;
-  let pos=Math.max(0,Math.min(max,e.clientX-rect.left-thumb.offsetWidth/2));
-  thumb.style.left=pos+"px";steering=Math.round(max>0?pos/max*180:90);
- }
- area.addEventListener("mousedown",e=>{active=true;move(e)});
- window.addEventListener("mousemove",move);
- window.addEventListener("mouseup",()=>{if(active){active=false;steering=90;updateSteerThumb()}});
 }
 
-bindSteeringTouch();
-bindVerticalTouch("throttleTrack","throttleThumb",v=>throttle=v,100,200,true);
-bindVerticalTouch("brakeTrack","brakeThumb",v=>brake=v,0,255,false);
-bindMouseSteering();
-bindMouseVertical("throttleTrack","throttleThumb",v=>throttle=v,100,200,true);
-bindMouseVertical("brakeTrack","brakeThumb",v=>brake=v,0,255,false);
+document.querySelectorAll("#throttleTrack,#brakeTrack,#steerTrack").forEach(track=>{
+ track.addEventListener("mousedown",e=>{
+  mouseControl=track.id;
+  updateMouse(e);
+ });
+});
+
+window.addEventListener("mousemove",updateMouse);
+
+window.addEventListener("mouseup",()=>{
+ if(!mouseControl)return;
+
+ if(mouseControl==="steerTrack"){
+  steering=90;
+  updateSteerThumb();
+ }else if(mouseControl==="throttleTrack"){
+  throttle=100;
+  updateThrottleThumb();
+ }else if(mouseControl==="brakeTrack"){
+  brake=0;
+  updateBrakeThumb();
+ }
+
+ mouseControl=null;
+});
+
 resetSliders();
 
 /* BOTONES */
 document.querySelectorAll(".light").forEach(button=>{
  button.onclick=()=>{
   const bit=Number(button.dataset.bit);
+
   if(bit===7){
-   lcEnabled=!lcEnabled;lcPulse=false;
+   lcEnabled=!lcEnabled;
+   lcPulse=false;
    button.classList.toggle("active",lcEnabled);
    statusText.textContent=lcEnabled?"LC ACTIVADO - CORTE RÁPIDO":"LC DESACTIVADO";
-   sendData();return;
+   sendData();
+   return;
   }
+
   flags^=(1<<bit);
   button.classList.toggle("active",!!(flags&(1<<bit)));
   sendData();
@@ -344,15 +398,30 @@ document.querySelectorAll(".light").forEach(button=>{
 });
 
 let estabaEnVertical=false;
+
 function comprobarOrientacion(){
  const vertical=window.matchMedia("(orientation: portrait)").matches;
- if(vertical){estabaEnVertical=true;resetSliders();sendData()}
- else if(estabaEnVertical){estabaEnVertical=false;resetSliders();sendData()}
+
+ if(vertical){
+  estabaEnVertical=true;
+  resetSliders();
+  sendData();
+ }else if(estabaEnVertical){
+  estabaEnVertical=false;
+  resetSliders();
+  sendData();
+ }
 }
+
 window.addEventListener("orientationchange",comprobarOrientacion);
+
 window.addEventListener("resize",()=>{
- comprobarOrientacion();updateSteerThumb();updateThrottleThumb();updateBrakeThumb();
+ comprobarOrientacion();
+ updateSteerThumb();
+ updateThrottleThumb();
+ updateBrakeThumb();
 });
+
 comprobarOrientacion();
 </script>
 </body>
